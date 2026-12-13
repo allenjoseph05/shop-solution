@@ -70,7 +70,8 @@ Server code in other features imports from `@/features/marketing/server`: `valid
 
 Marketing uses the shared shop schema ([docs/commerce/README.md](../../../docs/commerce/README.md), "Pricing and
 campaigns"). Its own tables are `newsletter_subscriber`, `marketing_outbox_email`,
-`marketing_experiment` and `marketing_experiment_visitor`.
+`marketing_experiment`, `marketing_experiment_visitor`,
+`marketing_campaign`, `marketing_campaign_click` and `marketing_attribution`. It also writes the shared `campaign` table.
 
 | Table                                     | Marketing                                                                           |
 | ----------------------------------------- | ----------------------------------------------------------------------------------- |
