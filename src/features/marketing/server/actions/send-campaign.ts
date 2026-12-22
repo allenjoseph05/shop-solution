@@ -7,15 +7,23 @@ import { buildCampaignEmail } from "../../utils/campaign-email";
 import { ok } from "../../utils/http";
 import { notDraft, type IdContext } from "./campaign-responses";
 import { appBaseUrl } from "../app-base-url";
+import { loadPersonalParts } from "../campaign-personalisation";
 
 /**
  * Stores one outbox email per subscribed person. The status change comes first and only matches a
  * campaign that was not sent, so two calls at once cannot send it twice. Returns null if it did not match.
  */
-export function sendCampaign(
+export async function sendCampaign(
   id: string,
   from: Prisma.MarketingCampaignWhereInput = { status: "draft" },
 ) {
+  // Read before the transaction, so slow lookups never hold it open.
+  const draft = await db.marketingCampaign.findFirst({
+    where: { ...from, campaignId: id },
+    select: { greetByName: true, suggestProducts: true, recommendations: true },
+  });
+  if (!draft) return null;
+  const personalise = await loadPersonalParts(draft);
   return db.$transaction(async (tx) => {
     const { count } = await tx.marketingCampaign.updateMany({
       where: { ...from, campaignId: id },
@@ -24,17 +32,25 @@ export function sendCampaign(
     if (!count) return null;
     const campaign = await tx.marketingCampaign.findUniqueOrThrow({
       where: { campaignId: id },
+      include: { recommendations: true },
     });
+    // The texts come from this read, in case someone saved the draft during the lookups.
+    const partsOf = personalise(campaign.recommendations);
     const subscribers = await tx.newsletterSubscriber.findMany({
       where: { status: "subscribed" },
-      select: { id: true, email: true, token: true },
+      select: { id: true, email: true, token: true, customerId: true },
     });
     const base = appBaseUrl();
     await tx.marketingOutboxEmail.createMany({
       data: subscribers.map((subscriber) => ({
         kind: "campaign" as const,
         to: subscriber.email,
-        ...buildCampaignEmail(campaign, base, subscriber),
+        ...buildCampaignEmail(
+          campaign,
+          base,
+          subscriber,
+          partsOf(subscriber.customerId),
+        ),
         campaignId: id,
         subscriberId: subscriber.id,
       })),

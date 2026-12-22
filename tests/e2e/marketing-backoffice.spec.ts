@@ -607,6 +607,323 @@ test.describe("Marketing back office", () => {
     }
   });
 
+  test("MAR-72: recommends AI-chosen, manager-approved products by last purchase, and nothing to a guest", async ({
+    page,
+    request,
+    baseURL,
+    playwright,
+  }) => {
+    test.setTimeout(90_000);
+    const databaseUrl = process.env.MARKETING_TEST_DATABASE_URL;
+    const llmPort = Number(process.env.MARKETING_TEST_LLM_PORT);
+    test.skip(
+      !databaseUrl || !llmPort,
+      "Set MARKETING_TEST_DATABASE_URL and MARKETING_TEST_LLM_PORT (see the Marketing README).",
+    );
+    expect(["127.0.0.1", "localhost"]).toContain(
+      new URL(databaseUrl!).hostname,
+    );
+    const db = new PrismaClient({
+      adapter: new PrismaPg({ connectionString: databaseUrl! }),
+    });
+    const suffix = unique();
+    const aiText = "A quiet moment deserves good company.";
+    const requests: string[] = [];
+    let aiAnswers = true;
+    const provider = createServer((incoming, response) => {
+      let body = "";
+      incoming.on("data", (chunk) => (body += chunk));
+      incoming.on("end", () => {
+        requests.push(body);
+        response.statusCode = aiAnswers ? 200 : 503;
+        response.setHeader("content-type", "application/json");
+        if (incoming.url?.endsWith("/embeddings")) {
+          const { input } = JSON.parse(body) as { input: string[] };
+          const data = input.map((text, index) => ({
+            index,
+            embedding: /note/i.test(text) ? [1, 0] : [0, 1],
+          }));
+          return response.end(JSON.stringify({ data }));
+        }
+        const content = body.includes("plan product searches")
+          ? { searches: ["notes", "desk lamp", "pen"] }
+          : body.includes("productTheyOwn")
+            ? { message: aiText }
+            : {
+                needs: [],
+                recommendations: [
+                  { id: "P1", name: "Story notebook", fit: 5, reason: "Ideas" },
+                  { id: "P9", name: "Invented lamp", fit: 5, reason: "Light" },
+                ],
+              };
+        response.end(
+          JSON.stringify({
+            choices: [{ message: { content: JSON.stringify(content) } }],
+          }),
+        );
+      });
+    });
+    await new Promise<void>((resolve) =>
+      provider.listen(llmPort, "127.0.0.1", resolve),
+    );
+    const known = `anna-${suffix}@example.com`;
+    const guest = `guest-${suffix}@example.com`;
+    const ids = {
+      customer: "mar72-customer-" + suffix,
+      cart: "mar72-cart-" + suffix,
+      order: "mar72-order-" + suffix,
+      shipping: "mar72-shipping-" + suffix,
+    };
+    let userId: string | undefined;
+    const customer = await playwright.request.newContext({ baseURL });
+    try {
+      const fixtures = await createFixtures(databaseUrl!);
+      try {
+        await fixtures.catalog();
+      } finally {
+        await fixtures.close();
+      }
+      const signup = await customer.post("/api/auth/sign-up/email", {
+        headers: { origin: baseURL ?? "" },
+        data: { name: "Anna Berg", email: known, password },
+      });
+      expect(signup.ok()).toBe(true);
+      userId = (await signup.json()).user.id;
+      await db.customer.create({ data: { id: ids.customer, userId: userId! } });
+      await db.cart.create({
+        data: { id: ids.cart, customerId: ids.customer, currency: "EUR" },
+      });
+      await db.shippingMethod.create({
+        data: {
+          id: ids.shipping,
+          carrierCode: "TEST",
+          name: "Test",
+          minDeliveryDays: 1,
+          maxDeliveryDays: 2,
+          priceMinor: 0,
+          currency: "EUR",
+        },
+      });
+      await db.order.create({
+        data: {
+          id: ids.order,
+          cartId: ids.cart,
+          customerId: ids.customer,
+          shippingMethodId: ids.shipping,
+          currency: "EUR",
+          itemsSubtotalMinor: 5990,
+          shippingMinor: 0,
+          discountTotalMinor: 0,
+          taxTotalMinor: 0,
+          grandTotalMinor: 5990,
+          lines: {
+            create: {
+              offerItemId: "oi-M1",
+              productName: "M1",
+              variantLabel: "Default",
+              categorySlug: "story-fixtures",
+              sellerDisplayName: "Story seller",
+              quantity: 1,
+              unitPriceMinor: 5990,
+              taxRateBasisPoints: 0,
+              taxMinor: 0,
+              totalMinor: 5990,
+            },
+          },
+        },
+      });
+
+      // Anna subscribes while signed in, the guest without an account. Both confirm.
+      for (const [client, email] of [
+        [customer, known],
+        [request, guest],
+      ] as const) {
+        const headers = { origin: baseURL ?? "" };
+        const subscribed = await client.post(api + "/newsletter/subscribe", {
+          headers,
+          data: { email },
+        });
+        expect(subscribed.status()).toBe(202);
+        const { token } = await db.newsletterSubscriber.findUniqueOrThrow({
+          where: { email },
+        });
+        await request.get(`${api}/newsletter/confirm?token=${token}`, {
+          maxRedirects: 0,
+        });
+      }
+
+      await page.goto("/marketing/campaigns/new");
+      await page.getByLabel("Name", { exact: true }).fill("Personal " + suffix);
+      await page.getByLabel("Subject", { exact: true }).fill("Winter");
+      await page.getByLabel("Email text").fill("Warm up your winter.");
+      const preview = page.frameLocator('iframe[title="Email preview"]');
+      const previewAs = page.getByLabel("Preview as");
+      await expect(previewAs).toHaveCount(0);
+      await page.getByLabel("Greet customers by first name").check();
+      await page.getByLabel("Recommend products based on past orders").check();
+      await expect(preview.getByText("Hi Anna,")).toBeVisible();
+      await expect(preview.getByText("You might also like:")).toBeVisible();
+
+      // The AI is down: the manager is told, and nothing is added.
+      const choose = page.getByRole("button", {
+        name: "Choose products with AI",
+      });
+      aiAnswers = false;
+      await choose.click();
+      await expect(
+        page.getByText("The AI is not available right now."),
+      ).toBeVisible();
+      aiAnswers = true;
+      requests.length = 0;
+      await choose.click();
+      const card = page.getByRole("listitem", { name: /^Last bought: / });
+      const text = card.getByLabel("Text above the products");
+      await expect(text).toHaveValue(aiText);
+      await expect(card.getByText("AI's reason: Ideas")).toBeVisible();
+      await expect(card.getByText("Invented lamp")).toHaveCount(0);
+      // Needs the app to run with EMBEDDING_MODEL (see the Marketing README).
+      await expect(
+        card.getByText("The AI searched the shop for: notes, desk lamp, pen"),
+      ).toBeVisible();
+      const stored = await db.marketingProductEmbedding.findUnique({
+        where: { productId: "M3" },
+      });
+      expect(stored?.vector).toEqual([1, 0]);
+      expect(requests.join()).toContain("Query: notes");
+      expect(requests.join()).not.toMatch(
+        new RegExp(`${known}|Anna|Berg|${ids.customer}|${userId}`),
+      );
+
+      // A group without products cannot be saved. The manager adds one by hand.
+      const save = page.getByRole("button", { name: "Save draft" });
+      await card.getByRole("button", { name: "Remove Story notebook" }).click();
+      await save.click();
+      await expect(
+        page.getByText("Add a text and at least one product, or leave"),
+      ).toBeVisible();
+      await card.getByRole("button", { name: "Add product" }).click();
+      await card.getByRole("combobox", { name: "Product" }).fill("story note");
+      await card.getByRole("option", { name: /Story notebook/ }).click();
+      await expect(
+        page.getByText("Add a text and at least one product, or leave"),
+      ).toHaveCount(0);
+      await text.fill("Time for a new chapter:");
+
+      await previewAs.selectOption({ label: "Guest" });
+      await expect(preview.getByText("Hello,")).toBeVisible();
+      await expect(preview.getByText("Story notebook")).toHaveCount(0);
+      await previewAs.selectOption({ index: 2 });
+      await expect(preview.getByText("Time for a new chapter:")).toBeVisible();
+      await expect(preview.getByText("Story notebook")).toBeVisible();
+      if (process.env.MARKETING_SCREENSHOT)
+        await page.screenshot({
+          path: process.env.MARKETING_SCREENSHOT,
+          fullPage: true,
+        });
+
+      const hint = page.getByText("Save the draft first, then you can send");
+      await expect(hint).toBeVisible();
+      await save.click();
+      await expect(page).toHaveURL(/\/marketing\/campaigns\/(?!new)[^/]+$/);
+      await expect(
+        page.getByRole("button", { name: "Send campaign" }),
+      ).toBeVisible();
+      await expect(hint).toHaveCount(0);
+      // The saved draft keeps the options and the recommendation, and has nothing left to save.
+      await page.reload();
+      await expect(
+        page.getByLabel("Greet customers by first name"),
+      ).toBeChecked();
+      await expect(text).toHaveValue("Time for a new chapter:");
+      await expect(
+        card.getByRole("button", { name: "Remove Story notebook" }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Save changes" }),
+      ).toBeDisabled();
+      const campaignId = page.url().split("/").pop()!;
+
+      const mailTo = (id: string, to: string) =>
+        db.marketingOutboxEmail.findFirst({ where: { campaignId: id, to } });
+      const expectPersonal = async (id: string, intro: string) => {
+        const anna = (await mailTo(id, known))!;
+        expect(anna.body).toContain("Hi Anna,\n\nWarm up your winter.");
+        expect(anna.body).toContain(`${intro}\n`);
+        expect(anna.body).toContain("Story notebook: http");
+        expect(anna.body).not.toContain("M1: http");
+        const other = (await mailTo(id, guest))!;
+        expect(other.body).toContain("Hello,\n\nWarm up your winter.");
+        expect(other.body).not.toContain(intro);
+        expect(other.body).not.toContain("Story notebook");
+        return anna;
+      };
+
+      expect(
+        (await page.request.post(`${api}/campaigns/${campaignId}/send`)).ok(),
+      ).toBe(true);
+      const anna = await expectPersonal(campaignId, "Time for a new chapter:");
+      const link = anna.body.match(/Story notebook: (\S+)/)![1];
+      const click = await request.get(link, { maxRedirects: 0 });
+      expect(click.status()).toBe(302);
+      const target = new URL(click.headers().location);
+      expect(target.pathname).toBe("/products/M3");
+      expect(target.searchParams.get("mkt")).toBeTruthy();
+
+      // The scheduler is a separate program, so it must be able to load the products as well.
+      if (process.env.MARKETING_WORKER_TEST === "1") {
+        for (const [intro, recommendations] of [
+          ["You might also like:", []],
+          [
+            "Approved text:",
+            [
+              {
+                sourceProductId: "M1",
+                message: "Approved text:",
+                productIds: ["M3"],
+              },
+            ],
+          ],
+        ] as const) {
+          const draft = await page.request.post(api + "/campaigns", {
+            data: {
+              name: "Personal scheduled " + suffix,
+              subject: "Winter",
+              body: "Warm up your winter.",
+              greetByName: true,
+              suggestProducts: true,
+              recommendations,
+            },
+          });
+          const scheduledId = (await draft.json()).data.id;
+          const scheduled = await page.request.post(
+            `${api}/campaigns/${scheduledId}/schedule`,
+            {
+              data: { scheduledAt: new Date(Date.now() + 3000).toISOString() },
+            },
+          );
+          expect(scheduled.ok()).toBe(true);
+          await expect
+            .poll(() => mailTo(scheduledId, known), { timeout: 20_000 })
+            .toBeTruthy();
+          await expectPersonal(scheduledId, intro);
+        }
+      }
+    } finally {
+      await new Promise((resolve) => provider.close(resolve));
+      await customer.dispose();
+      await db.newsletterSubscriber.deleteMany({
+        where: { email: { in: [known, guest] } },
+      });
+      await db.orderLine.deleteMany({ where: { orderId: ids.order } });
+      await db.order.deleteMany({ where: { id: ids.order } });
+      await db.cart.deleteMany({ where: { id: ids.cart } });
+      await db.shippingMethod.deleteMany({ where: { id: ids.shipping } });
+      await db.customer.deleteMany({ where: { id: ids.customer } });
+      if (userId) await db.user.deleteMany({ where: { id: userId } });
+      await db.$disconnect();
+    }
+  });
+
   test("scheduled campaign sends automatically and cancellation prevents delivery", async ({
     page,
   }) => {

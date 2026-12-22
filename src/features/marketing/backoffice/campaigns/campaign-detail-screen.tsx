@@ -127,6 +127,9 @@ export function CampaignDetailScreen() {
             name: campaign.name,
             subject: campaign.subject,
             body: campaign.body,
+            greetByName: campaign.greetByName,
+            suggestProducts: campaign.suggestProducts,
+            recommendations: campaign.recommendations,
           }
         : undefined,
     [campaign],
@@ -453,7 +456,13 @@ function SentCampaign({ campaign }: { campaign: CampaignDetail }) {
           </Link>
         </div>
       ) : null}
-      <CampaignPreview body={campaign.body} subject={campaign.subject} />
+      <CampaignPreview
+        body={campaign.body}
+        greetByName={campaign.greetByName}
+        recommendations={campaign.recommendations}
+        subject={campaign.subject}
+        suggestProducts={campaign.suggestProducts}
+      />
     </div>
   );
 }

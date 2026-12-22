@@ -16,7 +16,7 @@ import {
   createCampaign,
   loginUrl,
   updateCampaign,
-  type Campaign,
+  type CampaignDetail,
 } from "./campaign-client";
 import {
   emptyValues,
@@ -31,6 +31,7 @@ import {
 } from "./campaign-form-values";
 import { setCampaignFlash } from "./campaign-flash";
 import { CampaignPreview } from "./campaign-preview";
+import { RecommendationsPanel } from "./recommendations-panel";
 import { AiDraftPanel } from "./ai-draft-panel";
 import type { CampaignDraftSuggestion } from "./campaign-draft.schema";
 import { campaignTexts as texts } from "./campaign-texts";
@@ -40,13 +41,13 @@ type Props = {
   /** Set when editing a draft; without it the form creates a new draft. */
   campaignId?: string;
   saved?: CampaignFormValues;
-  onSaved?: (campaign: Campaign) => void;
+  onSaved?: (campaign: CampaignDetail) => void;
   /** The draft is no longer editable (409 not_editable): the page should reload it. */
   onNotEditable?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 };
 
-const fieldId = (field: FieldName) => `campaign-form-${field}`;
+const fieldId = (field: keyof FieldErrors) => `campaign-form-${field}`;
 
 export function CampaignForm({
   campaignId,
@@ -64,6 +65,7 @@ export function CampaignForm({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<Message | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [drafting, setDrafting] = useState(false);
   const [appliedSuggestion, setAppliedSuggestion] =
     useState<CampaignDraftSuggestion | null>(null);
   const [tab, setTab] = useState<"write" | "preview">("write");
@@ -105,7 +107,7 @@ export function CampaignForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting || unchanged || needsEdit) return;
+    if (submitting || drafting || unchanged || needsEdit) return;
     const localErrors = validateCampaignForm(values);
     if (firstErrorField(localErrors)) {
       setMessage(null);
@@ -240,9 +242,58 @@ export function CampaignForm({
           <FieldError error={errors.body} field="body" />
         </div>
         <div className={tab === "preview" ? "" : "hidden md:block"}>
-          <CampaignPreview body={values.body} subject={values.subject} />
+          <CampaignPreview
+            body={values.body}
+            greetByName={values.greetByName}
+            recommendations={values.recommendations}
+            subject={values.subject}
+            suggestProducts={values.suggestProducts}
+          />
         </div>
       </div>
+
+      <fieldset className="flex flex-col gap-[var(--space-1)]">
+        <legend className="font-medium">{texts.personal.legend}</legend>
+        <p className="text-sm text-[var(--color-muted)]">
+          {texts.personal.hint}
+        </p>
+        {(["greetByName", "suggestProducts"] as const).map((option) => (
+          <label
+            className="flex min-h-10 items-center gap-[var(--space-2)]"
+            key={option}
+          >
+            <input
+              checked={values[option]}
+              name={option}
+              onChange={(event) => {
+                const { checked } = event.target;
+                setValues((current) => ({ ...current, [option]: checked }));
+              }}
+              type="checkbox"
+            />
+            {texts.personal[option]}
+          </label>
+        ))}
+      </fieldset>
+
+      {values.suggestProducts ? (
+        <div id={fieldId("recommendations")} tabIndex={-1}>
+          <RecommendationsPanel
+            disabled={submitting}
+            email={{ subject: values.subject, body: values.body }}
+            onBusyChange={setDrafting}
+            onChange={(change) => {
+              setErrors((now) => ({ ...now, recommendations: undefined }));
+              setValues((current) => ({
+                ...current,
+                recommendations: change(current.recommendations),
+              }));
+            }}
+            value={values.recommendations}
+          />
+          <FieldError error={errors.recommendations} field="recommendations" />
+        </div>
+      ) : null}
 
       {needsEdit ? (
         <p role="status" className="text-sm text-[var(--color-muted)]">
@@ -252,7 +303,7 @@ export function CampaignForm({
       <div className="flex flex-wrap gap-[var(--space-2)]">
         <Button
           className={primaryButton}
-          disabled={submitting || unchanged || needsEdit}
+          disabled={submitting || drafting || unchanged || needsEdit}
           type="submit"
         >
           {submitting ? "Saving …" : editing ? "Save changes" : "Save draft"}
@@ -260,7 +311,7 @@ export function CampaignForm({
         {editing ? (
           <Button
             className={secondaryButton}
-            disabled={submitting || unchanged}
+            disabled={submitting || drafting || unchanged}
             onClick={() => {
               setValues(saved);
               setErrors({});
@@ -280,11 +331,20 @@ export function CampaignForm({
           </Button>
         )}
       </div>
+      {editing ? null : (
+        <p className="text-sm text-[var(--color-muted)]">{texts.sendLater}</p>
+      )}
     </form>
   );
 }
 
-function FieldError({ field, error }: { field: FieldName; error?: string }) {
+function FieldError({
+  field,
+  error,
+}: {
+  field: keyof FieldErrors;
+  error?: string;
+}) {
   return (
     <p
       aria-live="polite"

@@ -2,6 +2,25 @@
 
 Contract: [openapi.yaml](openapi.yaml) (OpenAPI 3.1), served under `/api/v1/marketing`.
 
+## 0.17.0 (22 Dec 2026): hybrid product search for recommendations (MAR-73)
+
+- `POST /campaigns/ai-recommendations` finds products by meaning (embeddings) and words (BM25) before the AI chooses. The
+  answer adds `searchedFor`. Set `EMBEDDING_MODEL` to turn it on; without it, everything works as in 0.16.0.
+- Migration: the new table `marketing_product_embedding`.
+
+## 0.16.0 (22 Dec 2026): personalised campaign emails (MAR-72)
+
+- `POST /campaigns` and `PATCH /campaigns/{id}` accept optional `greetByName` and `suggestProducts`. Campaign answers
+  include both. Requests without them work as before.
+- The AI campaign draft no longer writes a greeting, because the email can add one.
+- Both also accept optional `recommendations`: a text and up to 3 products per last purchased product. Unknown products
+  answer 400. `GET /campaigns/{id}` and both write answers return them with product names.
+- New for managers: `GET /campaigns/purchase-groups` counts subscribers by last purchase, and
+  `POST /campaigns/ai-recommendations` suggests products and a text for one group (needs `LLM_API_KEY`, `LLM_BASE_URL`,
+  `LLM_MODEL`).
+- Migrations: two columns on `marketing_campaign`, both false for existing campaigns, and the new table
+  `marketing_campaign_recommendation`.
+
 ## 0.15.0 (22 Dec 2026): AI creative assistant for experiments (MAR-71)
 
 - New for managers: `GET /experiments/offers` finds a public product, `POST /experiments/ai-draft` suggests two messages

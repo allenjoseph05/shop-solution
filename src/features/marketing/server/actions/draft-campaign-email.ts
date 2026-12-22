@@ -19,7 +19,7 @@ const INSTRUCTION = [
   "Draft marketing campaign copy based on the user's brief. Return a JSON object with exactly two string fields: subject and body.",
   "Use the language of the brief. The subject is one line; the body is concise plain text.",
   "Do not invent prices, discount codes, deadlines, URLs, guarantees or facts not in the brief.",
-  "Do not include HTML, a header, a footer, an unsubscribe link or a sign-off.",
+  "Do not include HTML, a greeting, a header, a footer, an unsubscribe link or a sign-off.",
   "A marketing manager reviews the text. Never send or publish anything.",
 ].join(" ");
 

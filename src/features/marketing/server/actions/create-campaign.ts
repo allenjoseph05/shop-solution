@@ -5,20 +5,25 @@ import {
   campaignInputSchema,
   type CampaignInput,
 } from "../../schemas/campaign.schema";
-import { toCampaignDto } from "../../utils/campaign-dto";
 import { invalidInput, ok, readJsonBody } from "../../utils/http";
 import { asManager } from "./api-handlers";
+import { findUnknownProducts, unknownProducts } from "../campaign-products";
+import { getCampaign } from "./get-campaign";
 
-export async function createCampaign({ name, subject, body }: CampaignInput) {
-  const record = await db.marketingCampaign.create({
+export async function createCampaign({
+  name,
+  recommendations = [],
+  ...email
+}: CampaignInput) {
+  const { campaignId } = await db.marketingCampaign.create({
     data: {
-      subject,
-      body,
+      ...email,
+      recommendations: { create: recommendations },
       campaign: { create: { name, startsAt: new Date() } },
     },
-    include: { campaign: true },
+    select: { campaignId: true },
   });
-  return toCampaignDto(record);
+  return getCampaign(campaignId);
 }
 
 // POST /campaigns
@@ -26,6 +31,8 @@ export function createCampaignHandler(request: Request) {
   return asManager(request, "promotions:write", async () => {
     const input = campaignInputSchema.safeParse(await readJsonBody(request));
     if (!input.success) return invalidInput(input.error);
+    const unknown = await findUnknownProducts(input.data.recommendations);
+    if (unknown.length) return unknownProducts(unknown);
     return ok(await createCampaign(input.data), 201);
   });
 }

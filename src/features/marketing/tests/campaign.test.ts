@@ -5,6 +5,7 @@ vi.mock("../server/session", () => ({ checkMarketingManager: vi.fn() }));
 const db = vi.hoisted(() => ({
   marketingCampaign: {
     updateMany: vi.fn(),
+    findFirst: vi.fn(),
     findMany: vi.fn(),
     findUniqueOrThrow: vi.fn(),
   },
@@ -27,6 +28,11 @@ beforeEach(() => {
   vi.unstubAllEnvs();
   db.$transaction.mockImplementation((work) => work(db));
   db.marketingCampaign.updateMany.mockResolvedValue({ count: 1 });
+  db.marketingCampaign.findFirst.mockResolvedValue({
+    greetByName: false,
+    suggestProducts: false,
+    recommendations: [],
+  });
   db.marketingCampaign.findUniqueOrThrow.mockResolvedValue({
     campaignId: "c1",
     subject: "Sale",

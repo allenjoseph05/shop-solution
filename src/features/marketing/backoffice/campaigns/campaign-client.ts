@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PersonalOptions } from "../../utils/campaign-personalisation";
 import { campaignDraftSuggestionSchema } from "./campaign-draft.schema";
 
 // Browser-side calls for the campaign and Outbox screens (contracts/marketing.yaml, MAR-24).
@@ -16,12 +17,46 @@ export const campaignSchema = z.object({
   name: z.string(),
   subject: z.string(),
   body: z.string(),
+  greetByName: z.boolean(),
+  suggestProducts: z.boolean(),
   status: z.enum(campaignStatuses),
   scheduledAt: z.string().nullable().optional(),
   sentAt: z.string().nullable(),
 });
 
+export const recommendationSchema = z.object({
+  sourceProductId: z.string(),
+  sourceName: z.string(),
+  message: z.string(),
+  products: z.array(
+    z.object({
+      productId: z.string(),
+      name: z.string(),
+      /** Only in a new AI suggestion, to help the manager decide. Never saved or sent. */
+      reason: z.string().optional(),
+    }),
+  ),
+  /** Only in a new AI suggestion: what the AI searched the shop for (MAR-73). */
+  searchedFor: z.array(z.string()).optional(),
+});
+export type Recommendation = z.infer<typeof recommendationSchema>;
+
+export const purchaseGroupsSchema = z.object({
+  groups: z.array(
+    z.object({
+      productId: z.string(),
+      name: z.string(),
+      customers: z.number().int(),
+    }),
+  ),
+  customersWithPurchase: z.number().int(),
+  subscribers: z.number().int(),
+});
+export type PurchaseGroups = z.infer<typeof purchaseGroupsSchema>;
+export type PurchaseGroup = PurchaseGroups["groups"][number];
+
 export const campaignDetailSchema = campaignSchema.extend({
+  recommendations: z.array(recommendationSchema),
   recipientCount: z.number().int(),
 });
 
@@ -36,7 +71,16 @@ export type CampaignDetail = z.infer<typeof campaignDetailSchema>;
 export type CampaignSummary = z.infer<typeof campaignSummarySchema>;
 
 /** Body of POST /campaigns and PATCH /campaigns/{id} (CampaignInput; PATCH needs all three). */
-export type CampaignBody = { name: string; subject: string; body: string };
+export type CampaignBody = {
+  name: string;
+  subject: string;
+  body: string;
+  recommendations: {
+    sourceProductId: string;
+    message: string;
+    productIds: string[];
+  }[];
+} & PersonalOptions;
 
 export const sendResultSchema = z.object({
   campaignId: z.string(),
@@ -188,15 +232,30 @@ export function generateCampaignDraft(brief: string) {
   });
 }
 
+export function fetchPurchaseGroups() {
+  return campaignApi("/campaigns/purchase-groups", purchaseGroupsSchema);
+}
+
+export function draftRecommendation(
+  input: { sourceProductId: string; subject: string; body: string },
+  signal: AbortSignal,
+) {
+  return campaignApi("/campaigns/ai-recommendations", recommendationSchema, {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal,
+  });
+}
+
 export function createCampaign(body: CampaignBody) {
-  return campaignApi("/campaigns", campaignSchema, {
+  return campaignApi("/campaigns", campaignDetailSchema, {
     method: "POST",
     body: JSON.stringify(body),
   });
 }
 
 export function updateCampaign(campaignId: string, body: CampaignBody) {
-  return campaignApi(`/campaigns/${id(campaignId)}`, campaignSchema, {
+  return campaignApi(`/campaigns/${id(campaignId)}`, campaignDetailSchema, {
     method: "PATCH",
     body: JSON.stringify(body),
   });

@@ -8,6 +8,8 @@ export function toCampaignDto(
     name: record.campaign.name,
     subject: record.subject,
     body: record.body,
+    greetByName: record.greetByName,
+    suggestProducts: record.suggestProducts,
     status: record.status,
     scheduledAt: record.scheduledAt?.toISOString() ?? null,
     sentAt: record.sentAt?.toISOString() ?? null,

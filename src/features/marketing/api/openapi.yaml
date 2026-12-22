@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Marketing module API (shop-solution)
-  version: 0.15.0
+  version: 0.17.0
   description: |
     What Marketing provides to other modules in shop-solution. Source of truth: change this file
     first, then the Zod schemas in src/features/marketing/schemas and the handlers.
@@ -698,6 +698,13 @@ paths:
                     name: { type: string },
                     subject: { type: string },
                     body: { type: string },
+                    greetByName: { $ref: "#/components/schemas/GreetByName" },
+                    suggestProducts:
+                      { $ref: "#/components/schemas/SuggestProducts" },
+                    recommendations:
+                      {
+                        $ref: "#/components/schemas/CampaignRecommendationsInput",
+                      },
                   },
               }
       responses:
@@ -730,7 +737,10 @@ paths:
       summary: Get a campaign with the recipient count (back office)
       security: [{ ShopSession: [] }, { LocalSession: [] }]
       responses:
-        "200": { description: OK }
+        "200":
+          {
+            description: "OK. `recommendations` is a list of CampaignRecommendation.",
+          }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
@@ -752,6 +762,13 @@ paths:
                     name: { type: string },
                     subject: { type: string },
                     body: { type: string },
+                    greetByName: { $ref: "#/components/schemas/GreetByName" },
+                    suggestProducts:
+                      { $ref: "#/components/schemas/SuggestProducts" },
+                    recommendations:
+                      {
+                        $ref: "#/components/schemas/CampaignRecommendationsInput",
+                      },
                   },
               }
       responses:
@@ -861,6 +878,63 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+
+  /campaigns/purchase-groups:
+    get:
+      operationId: listPurchaseGroups
+      summary: Subscribers by the product they last bought (back office)
+      description: >-
+        The 10 largest groups of confirmed subscribers with an account and a kept purchase from the last 365 days.
+        Only counts, no people.
+      security: [{ ShopSession: [] }, { LocalSession: [] }]
+      responses:
+        "200":
+          description: Groups, the largest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/PurchaseGroups" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /campaigns/ai-recommendations:
+    post:
+      operationId: draftCampaignRecommendation
+      summary: Suggest products and a short text for one purchase group (back office)
+      description: |
+        A suggestion only; nothing is saved or sent. The email, the purchased product and products in stock go to the
+        configured AI provider, never who bought it or how many. With `EMBEDDING_MODEL` set, a hybrid search
+        (embeddings and BM25) finds the products to choose from. An empty `products` means nothing fits.
+        Errors: product_not_found (404), no_usable_draft (422), ai_unavailable (503).
+      security: [{ ShopSession: [] }, { LocalSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceProductId, subject, body]
+              properties:
+                sourceProductId: { type: string, minLength: 1, maxLength: 64 }
+                subject: { type: string, minLength: 1, maxLength: 300 }
+                body: { type: string, minLength: 1, maxLength: 5000 }
+      responses:
+        "200":
+          description: The suggestion
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/CampaignRecommendation" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
 
   /m/c/{campaignId}:
     servers: [{ url: "/" }]
@@ -1703,6 +1777,77 @@ components:
         consentSource: { type: [string, "null"] }
         consentAt: { type: [string, "null"], format: date-time }
         unsubscribedAt: { type: [string, "null"], format: date-time }
+    GreetByName:
+      type: boolean
+      description: >-
+        Start each email with "Hi <first name>,", or "Hello," when the name is unknown. Left out: false for a
+        new campaign, unchanged for an existing one.
+    SuggestProducts:
+      type: boolean
+      description: >-
+        Add up to 3 available products based on the customer's past orders: the campaign's recommendation for
+        their last purchase, otherwise similar products. Guests and customers without orders get none. Left out:
+        false for a new campaign, unchanged for an existing one.
+    CampaignRecommendationsInput:
+      type: array
+      maxItems: 10
+      description: >-
+        What customers get by the product they last bought, one entry per product. Used only with suggestProducts.
+        Left out: none for a new campaign, unchanged for an existing one. An empty list removes all.
+      items:
+        type: object
+        required: [sourceProductId, message, productIds]
+        properties:
+          sourceProductId: { type: string, minLength: 1, maxLength: 64 }
+          message: { type: string, minLength: 1, maxLength: 300 }
+          productIds:
+            type: array
+            minItems: 1
+            maxItems: 3
+            uniqueItems: true
+            items: { type: string }
+    CampaignRecommendation:
+      type: object
+      required: [sourceProductId, sourceName, message, products]
+      properties:
+        sourceProductId: { type: string }
+        sourceName: { type: string }
+        message: { type: string }
+        products:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            required: [productId, name]
+            properties:
+              productId: { type: string }
+              name: { type: string }
+              reason:
+                type: string
+                description: Only in an AI suggestion, for the manager. Not saved.
+        searchedFor:
+          type: array
+          maxItems: 6
+          items: { type: string }
+          description: |
+            Only in an AI suggestion: what the AI searched the shop for. Empty when the product search is off or failed
+            and rules chose the products to pick from. Not saved.
+    PurchaseGroups:
+      type: object
+      required: [groups, customersWithPurchase, subscribers]
+      properties:
+        groups:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [productId, name, customers]
+            properties:
+              productId: { type: string }
+              name: { type: string }
+              customers: { type: integer }
+        customersWithPurchase: { type: integer }
+        subscribers: { type: integer }
     OutboxEmail:
       type: object
       required: [id, kind, to, subject, body, htmlBody, subscriberId, sentAt]

@@ -735,17 +735,46 @@ enum MarketingCampaignStatus {
 }
 
 model MarketingCampaign {
-  campaignId  String                  @id
-  campaign    Campaign                @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  subject     String
-  body        String
-  status      MarketingCampaignStatus @default(draft)
-  scheduledAt DateTime?
-  sentAt      DateTime?
-  createdAt   DateTime                @default(now())
+  campaignId      String                            @id
+  campaign        Campaign                          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subject         String
+  body            String
+  status          MarketingCampaignStatus           @default(draft)
+  // Personal parts added per subscriber when the campaign is sent.
+  greetByName     Boolean                           @default(false)
+  suggestProducts Boolean                           @default(false)
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  createdAt       DateTime                          @default(now())
+  recommendations MarketingCampaignRecommendation[]
 
   @@index([status, scheduledAt])
   @@map("marketing_campaign")
+}
+
+// What customers who last bought one product get in a campaign: a short text and up to 3 products, suggested
+// by AI and approved by a manager. Product ids have no relation, like the experiment's offer.
+model MarketingCampaignRecommendation {
+  campaignId      String
+  campaign        MarketingCampaign @relation(fields: [campaignId], references: [campaignId], onDelete: Cascade)
+  sourceProductId String
+  message         String
+  productIds      String[]
+
+  @@id([campaignId, sourceProductId])
+  @@map("marketing_campaign_recommendation")
+}
+
+// The meaning of a product as numbers, for the product search behind campaign recommendations. Filled on
+// use and made again when the product's text or the model changes (textHash, model).
+model MarketingProductEmbedding {
+  productId String   @id
+  model     String
+  textHash  String
+  vector    Float[]  @db.Real
+  updatedAt DateTime @updatedAt
+
+  @@map("marketing_product_embedding")
 }
 
 // A click on a campaign link. The token travels through the shop and comes back with the order.

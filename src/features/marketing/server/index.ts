@@ -60,6 +60,8 @@ export {
   scheduledCampaignsHandler,
 } from "./actions/send-due-campaigns";
 export { draftCampaignEmailHandler } from "./actions/draft-campaign-email";
+export { draftCampaignRecommendationHandler } from "./actions/draft-campaign-recommendation";
+export { listPurchaseGroupsHandler } from "./actions/list-purchase-groups";
 export { campaignClickHandler } from "./actions/record-campaign-click";
 export { receiveOrderEventHandler } from "./actions/receive-order-event";
 export { listCampaignReportsHandler } from "./actions/list-campaign-reports";
