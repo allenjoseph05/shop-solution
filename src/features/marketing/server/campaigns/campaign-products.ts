@@ -1,7 +1,6 @@
 import "server-only";
 
 import { db } from "@/server/db";
-import { fail } from "../utils/http";
 
 // The products in a campaign's recommendations. Names are read when shown, never copied.
 
@@ -31,8 +30,3 @@ export async function findUnknownProducts(groups: Group[] = []) {
   const names = await productNames(groups);
   return idsOf(groups).filter((productId) => !names.has(productId));
 }
-
-export const unknownProducts = (productIds: string[]) =>
-  fail(400, "invalid_input", "The request is not valid.", {
-    recommendations: [`Unknown product: ${productIds.join(", ")}.`],
-  });

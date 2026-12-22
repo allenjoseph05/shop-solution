@@ -26,9 +26,9 @@ vi.mock("@/features/search-recommendations/server", () => ({
 
 import "@/features/search-recommendations/server"; // mocked; loaded here, not inside a timed test
 import { draftCampaignRecommendationHandler } from "../server/actions/draft-campaign-recommendation";
-import { embedTexts } from "../server/embed-texts";
-import { loadProductVectors } from "../server/product-embeddings";
-import { judgeSearches } from "../utils/campaign-recommendation";
+import { embedTexts } from "../server/ai/embed-texts";
+import { loadProductVectors } from "../server/campaigns/product-embeddings";
+import { judgeSearches } from "../utils/recommendation-checks";
 import {
   fuseRanks,
   productText,

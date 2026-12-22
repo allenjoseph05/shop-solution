@@ -23,15 +23,14 @@ vi.mock("@/features/search-recommendations/server", () => ({
 import "@/features/search-recommendations/server"; // mocked; loaded here, not inside a timed test
 import { draftCampaignRecommendationHandler } from "../server/actions/draft-campaign-recommendation";
 import { listPurchaseGroupsHandler } from "../server/actions/list-purchase-groups";
-import { generateCampaignRecommendation } from "../server/generate-campaign-recommendation";
+import { generateCampaignRecommendation } from "../server/campaigns/generate-campaign-recommendation";
+import { buildChoiceMessages } from "../utils/recommendation-prompts";
+import { judgeChoice, judgeText } from "../utils/recommendation-checks";
 import {
-  buildChoiceMessages,
-  judgeChoice,
-  judgeText,
   MAX_CANDIDATES,
   selectCandidates,
-  type CatalogProduct,
-} from "../utils/campaign-recommendation";
+} from "../utils/recommendation-candidates";
+import type { CatalogProduct } from "../types/catalog-product";
 
 const product = (
   productId: string,

@@ -1,16 +1,18 @@
 import "server-only";
 
+import type { CatalogProduct } from "../../types/catalog-product";
+import type { Candidate } from "../../utils/recommendation-candidates";
 import {
-  buildChoiceMessages,
-  buildTextMessages,
   judgeChoice,
   judgeText,
   standardMessage,
-  type Candidate,
-  type CatalogProduct,
   type ChosenProduct,
-} from "../utils/campaign-recommendation";
-import { askLlm, type LlmFailure } from "./ask-llm";
+} from "../../utils/recommendation-checks";
+import {
+  buildChoiceMessages,
+  buildTextMessages,
+} from "../../utils/recommendation-prompts";
+import { askLlm, type LlmFailure } from "../ai/ask-llm";
 
 export type RecommendationResult =
   { ok: true; products: ChosenProduct[]; message: string } | LlmFailure;

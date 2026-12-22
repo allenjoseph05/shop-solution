@@ -1,13 +1,11 @@
 import "server-only";
 
-import {
-  buildSearchMessages,
-  judgeSearches,
-  type CatalogProduct,
-} from "../utils/campaign-recommendation";
-import { searchProducts, type Vector } from "../utils/product-search";
-import { askLlm } from "./ask-llm";
-import { embeddingVersion, embedTexts, searchText } from "./embed-texts";
+import type { CatalogProduct } from "../../types/catalog-product";
+import { searchProducts, type Vector } from "../../utils/product-search";
+import { judgeSearches } from "../../utils/recommendation-checks";
+import { buildSearchMessages } from "../../utils/recommendation-prompts";
+import { askLlm } from "../ai/ask-llm";
+import { embeddingVersion, embedTexts, searchText } from "../ai/embed-texts";
 import { loadProductVectors } from "./product-embeddings";
 
 export type CatalogSearch = { searches: string[]; products: CatalogProduct[] };

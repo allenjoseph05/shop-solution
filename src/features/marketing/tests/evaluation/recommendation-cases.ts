@@ -1,5 +1,5 @@
 import { SAMPLE_SHOPS } from "@/features/marketplace/utils/sample-catalog";
-import type { CatalogProduct } from "../../utils/campaign-recommendation";
+import type { CatalogProduct } from "../../types/catalog-product";
 
 // Synthetic purchases for the campaign recommendations (MAR-72), on Marketplace's sample catalog.
 // `fits` was written down before the model was run: products a shop assistant could sensibly offer to an

@@ -10,5 +10,9 @@ export const notEditable = () =>
   fail(409, "not_editable", "Only a draft campaign can be edited.");
 export const notSchedulable = () =>
   fail(409, "not_schedulable", "Only a draft campaign can be scheduled.");
+export const unknownProducts = (productIds: string[]) =>
+  fail(400, "invalid_input", "The request is not valid.", {
+    recommendations: [`Unknown product: ${productIds.join(", ")}.`],
+  });
 
 export type IdContext = { params: Promise<{ id: string }> };

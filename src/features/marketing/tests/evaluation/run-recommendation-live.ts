@@ -1,17 +1,17 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { writeFileSync } from "node:fs";
-import { embeddingVersion } from "../../server/embed-texts";
-import { generateCampaignRecommendation } from "../../server/generate-campaign-recommendation";
-import { searchCatalog } from "../../server/search-catalog";
+import { embeddingVersion } from "../../server/ai/embed-texts";
+import { generateCampaignRecommendation } from "../../server/campaigns/generate-campaign-recommendation";
+import { searchCatalog } from "../../server/campaigns/search-catalog";
 import { MAX_RECOMMENDATIONS } from "../../utils/campaign-personalisation";
+import { MAX_SHORTLIST } from "../../utils/product-search";
 import {
   MAX_CANDIDATES,
-  RECOMMENDATION_PROMPT_VERSION,
   selectCandidates,
-  standardMessage,
   toCandidates,
-} from "../../utils/campaign-recommendation";
-import { MAX_SHORTLIST } from "../../utils/product-search";
+} from "../../utils/recommendation-candidates";
+import { standardMessage } from "../../utils/recommendation-checks";
+import { RECOMMENDATION_PROMPT_VERSION } from "../../utils/recommendation-prompts";
 import { embedProducts } from "./embed-products";
 import { BIG_CATALOG } from "./other-products";
 import {

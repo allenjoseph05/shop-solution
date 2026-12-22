@@ -1,8 +1,9 @@
 import "server-only";
 
 import { z } from "zod";
-import type { RecommendedProduct } from "../utils/campaign-personalisation";
-import { appBaseUrl } from "./app-base-url";
+import type { RecommendedProduct } from "../../utils/campaign-personalisation";
+import { appBaseUrl } from "../app-base-url";
+import { optional } from "../optional";
 
 // Catalog lookups for campaigns, through the public interfaces of Search and Marketplace. Inside the app
 // they answer directly. The campaign worker runs outside Next.js and cannot load their server entries
@@ -117,17 +118,4 @@ export async function lookUpAll<T>(
     );
   }
   return found;
-}
-
-/** Null when it fails. Only the error's name is logged, never customer data. */
-export async function optional<T>(what: string, load: () => Promise<T>) {
-  try {
-    return await load();
-  } catch (error) {
-    console.error(
-      `[marketing] ${what} failed for a campaign`,
-      error instanceof Error ? error.name : "UnknownError",
-    );
-    return null;
-  }
 }

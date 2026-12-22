@@ -5,9 +5,9 @@ import { db } from "@/server/db";
 import { campaignIdSchema } from "../../schemas/campaign.schema";
 import { buildCampaignEmail } from "../../utils/campaign-email";
 import { ok } from "../../utils/http";
-import { notDraft, type IdContext } from "./campaign-responses";
 import { appBaseUrl } from "../app-base-url";
-import { loadPersonalParts } from "../campaign-personalisation";
+import { loadPersonalParts } from "../campaigns/campaign-personalisation";
+import { notDraft, type IdContext } from "./campaign-responses";
 
 /**
  * Stores one outbox email per subscribed person. The status change comes first and only matches a

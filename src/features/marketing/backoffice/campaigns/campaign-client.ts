@@ -70,7 +70,7 @@ export type Campaign = z.infer<typeof campaignSchema>;
 export type CampaignDetail = z.infer<typeof campaignDetailSchema>;
 export type CampaignSummary = z.infer<typeof campaignSummarySchema>;
 
-/** Body of POST /campaigns and PATCH /campaigns/{id} (CampaignInput; PATCH needs all three). */
+/** Body of POST /campaigns and PATCH /campaigns/{id} (CampaignInput; PATCH needs name, subject and body). */
 export type CampaignBody = {
   name: string;
   subject: string;

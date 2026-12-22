@@ -1,3 +1,5 @@
+import type { CatalogProduct } from "../types/catalog-product";
+
 // Hybrid product search for campaign recommendations (MAR-73): by meaning (embeddings) and by words (BM25).
 // Pure and in memory, which suits thousands of products. The evaluation runs the same code.
 
@@ -9,13 +11,6 @@ const B = 0.75;
 /** Usual setting of rank fusion: with it, being high in both lists beats being first in one. */
 const RANK_OFFSET = 60;
 
-export type SearchableProduct = {
-  productId: string;
-  name: string;
-  category: string;
-  attributes: Record<string, string>;
-  description?: string;
-};
 /** A list of numbers of length 1, so the dot product is the cosine similarity. */
 export type Vector = readonly number[];
 
@@ -25,7 +20,7 @@ export const productText = ({
   category,
   attributes,
   description = "",
-}: SearchableProduct) =>
+}: CatalogProduct) =>
   [
     name,
     category.replace(/-/g, " "),
@@ -111,7 +106,7 @@ export function takeInTurn<T>(lists: T[][], limit: number) {
  * The best products for each search in turn, so that every need gets a place in the shortlist. A product
  * without a vector can still be found by its words.
  */
-export function searchProducts<T extends SearchableProduct>(
+export function searchProducts<T extends CatalogProduct>(
   products: T[],
   vectors: ReadonlyMap<string, Vector>,
   searches: { text: string; vector: Vector }[],

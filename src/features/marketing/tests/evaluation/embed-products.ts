@@ -1,5 +1,5 @@
-import { embedTexts } from "../../server/embed-texts";
-import type { CatalogProduct } from "../../utils/campaign-recommendation";
+import { embedTexts } from "../../server/ai/embed-texts";
+import type { CatalogProduct } from "../../types/catalog-product";
 import { productText, type Vector } from "../../utils/product-search";
 
 const BATCH = 100;

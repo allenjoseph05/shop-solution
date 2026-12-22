@@ -20,8 +20,10 @@ other modules.
 | `server/actions/<verb>-<noun>.ts` | one file per read or write; routes in `src/app/api/v1/marketing/` only re-export handlers |
 | `server/services/`                | older promotion and validation code; add nothing here                                     |
 | `server/mcp/`                     | MCP server at `/api/mcp/marketing`                                                        |
-| `server/*.ts`                     | shared server steps: AI provider, embeddings, catalog, purchases, campaign worker         |
-| `utils/`, `schemas/`              | pure logic (no database) and Zod schemas                                                  |
+| `server/ai/`                      | the AI provider: chat answers and embeddings                                              |
+| `server/campaigns/`               | what campaigns need: purchases, products, search, recommendations, personal parts         |
+| `server/*.ts`                     | experiment offers, session, base URL, campaign worker and other shared steps              |
+| `types/`, `utils/`, `schemas/`    | types, pure logic (no database) and Zod schemas                                           |
 | `backoffice/`, `components/`      | screens under `/marketing/...`                                                            |
 | `tests/`                          | Vitest; `tests/evaluation/` runs the real AI; browser tests are in `tests/e2e/`           |
 
@@ -51,7 +53,7 @@ Not built: key figures for Admin (MAR-35), CRM segments (MAR-42), return on inve
 - Answers are `{"data": ...}` or `{"error": {"code", "message", "fieldErrors"?}}` through `utils/http.ts`.
 - Validate everything from outside with `safeParse`: requests, events and AI answers.
 - Every back-office action goes through `asManager(request, permission, ...)`.
-- AI: requests go through `server/ask-llm.ts` or `server/embed-texts.ts`. Never send names, emails or customer ids. Every AI feature
+- AI: requests go through `server/ai/`. Never send names, emails or customer ids. Every AI feature
   works without a key, by hand or by rules. After a prompt change, run the evaluation again.
 
 ## Pitfalls
@@ -63,5 +65,5 @@ Not built: key figures for Admin (MAR-35), CRM segments (MAR-42), return on inve
 - **An event id is not an order id.** `source` + `id` recognise a repeated event.
 - **Attribution is last touch:** a campaign code beats a link token, and tokens expire after 7 days.
 - **Emails go to `marketing_outbox_email`,** never to a mail server.
-- **The campaign worker runs outside Next.js.** Code it uses must not import pages; see `server/campaign-catalog.ts`.
+- **The campaign worker runs outside Next.js.** Code it uses must not import pages; see `server/campaigns/campaign-catalog.ts`.
 - **Free shipping:** we return `shippingDiscount`, but checkout does not use it yet, so the saved order still charges shipping.

@@ -244,8 +244,8 @@ The AI cannot read a whole catalog, so a search picks what it sees (retrieval-au
 hiking boot:
 
 ```text
-1  Needs     chat model    -> "hiking socks", "backpack", "trekking poles", ...     server/search-catalog.ts
-2  Meaning   embeddings    -> cosine similarity of each need and every product      server/embed-texts.ts
+1  Needs     chat model    -> "hiking socks", "backpack", "trekking poles", ...     server/campaigns/search-catalog.ts
+2  Meaning   embeddings    -> cosine similarity of each need and every product      server/ai/embed-texts.ts
    Words     BM25          -> products that contain the need's words                utils/product-search.ts
 3  Combine   rank fusion   -> adds 1 / (60 + place) from both lists
 4  Shortlist bought together first, then the best of every need in turn, 40 at most

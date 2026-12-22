@@ -2,13 +2,10 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { db } from "@/server/db";
-import {
-  productText,
-  type SearchableProduct,
-  type Vector,
-} from "../utils/product-search";
-import { optional } from "./campaign-catalog";
-import { embeddingVersion, embedTexts } from "./embed-texts";
+import type { CatalogProduct } from "../../types/catalog-product";
+import { productText, type Vector } from "../../utils/product-search";
+import { embeddingVersion, embedTexts } from "../ai/embed-texts";
+import { optional } from "../optional";
 
 const BATCH = 100;
 /** A big catalog is embedded over several drafts. Until then its other products are found by their words. */
@@ -18,7 +15,7 @@ const BATCHES_PER_DRAFT = 4;
  * The stored vectors of these products. New products and those whose text changed are embedded first, so
  * there is no separate job to run and no vector gets old.
  */
-export async function loadProductVectors(products: SearchableProduct[]) {
+export async function loadProductVectors(products: CatalogProduct[]) {
   const model = embeddingVersion();
   const vectors = new Map<string, Vector>();
   if (!model) return vectors;

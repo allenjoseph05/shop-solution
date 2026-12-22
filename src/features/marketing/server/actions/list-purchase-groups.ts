@@ -2,9 +2,9 @@ import "server-only";
 
 import { MAX_RECOMMENDATION_GROUPS } from "../../schemas/campaign.schema";
 import { ok } from "../../utils/http";
-import { loadPurchases } from "../campaign-purchases";
+import { loadProductNames } from "../campaigns/campaign-products";
+import { loadPurchases } from "../campaigns/campaign-purchases";
 import { asManager } from "./api-handlers";
-import { loadProductNames } from "../campaign-products";
 import { countRecipients } from "./list-campaigns";
 
 /** Confirmed subscribers by the product they last bought, the largest groups first. Only numbers, no people. */

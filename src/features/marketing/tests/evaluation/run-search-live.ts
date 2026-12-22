@@ -1,17 +1,11 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { askLlm } from "../../server/ask-llm";
+import { askLlm } from "../../server/ai/ask-llm";
 import {
   embeddingVersion,
   embedTexts,
   searchText,
-} from "../../server/embed-texts";
-import {
-  buildSearchMessages,
-  judgeSearches,
-  MAX_CANDIDATES,
-  selectCandidates,
-  type CatalogProduct,
-} from "../../utils/campaign-recommendation";
+} from "../../server/ai/embed-texts";
+import type { CatalogProduct } from "../../types/catalog-product";
 import {
   dot,
   fuseRanks,
@@ -21,6 +15,12 @@ import {
   takeInTurn,
   wordIndex,
 } from "../../utils/product-search";
+import {
+  MAX_CANDIDATES,
+  selectCandidates,
+} from "../../utils/recommendation-candidates";
+import { judgeSearches } from "../../utils/recommendation-checks";
+import { buildSearchMessages } from "../../utils/recommendation-prompts";
 import { embedProducts } from "./embed-products";
 import { BIG_CATALOG, OTHER_PRODUCTS } from "./other-products";
 import {

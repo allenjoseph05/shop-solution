@@ -6,17 +6,18 @@ import {
   campaignRecommendationDraftSchema,
   type CampaignRecommendationDraftInput,
 } from "../../schemas/campaign.schema";
+import type { CatalogProduct } from "../../types/catalog-product";
 import type { RecommendedProduct } from "../../utils/campaign-personalisation";
+import { fail, invalidInput, ok, readJsonBody } from "../../utils/http";
+import { MAX_SHORTLIST } from "../../utils/product-search";
 import {
   selectCandidates,
   toCandidates,
-  type CatalogProduct,
-} from "../../utils/campaign-recommendation";
-import { MAX_SHORTLIST } from "../../utils/product-search";
-import { fail, invalidInput, ok, readJsonBody } from "../../utils/http";
-import { optional, relatedProducts } from "../campaign-catalog";
-import { generateCampaignRecommendation } from "../generate-campaign-recommendation";
-import { searchCatalog } from "../search-catalog";
+} from "../../utils/recommendation-candidates";
+import { relatedProducts } from "../campaigns/campaign-catalog";
+import { generateCampaignRecommendation } from "../campaigns/generate-campaign-recommendation";
+import { searchCatalog } from "../campaigns/search-catalog";
+import { optional } from "../optional";
 import { asManager } from "./api-handlers";
 
 /** Also finds a product that is no longer sold: people who own it can still get recommendations. */

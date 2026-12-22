@@ -4,8 +4,8 @@ import { db } from "@/server/db";
 import { campaignIdSchema } from "../../schemas/campaign.schema";
 import { toCampaignDto } from "../../utils/campaign-dto";
 import { ok } from "../../utils/http";
+import { productNames } from "../campaigns/campaign-products";
 import { asManager } from "./api-handlers";
-import { productNames } from "../campaign-products";
 import { notFound, type IdContext } from "./campaign-responses";
 import { countRecipients } from "./list-campaigns";
 

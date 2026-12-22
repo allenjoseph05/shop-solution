@@ -47,6 +47,7 @@ const PROVABLE = [
 /** The numbers in a text, with a decimal point. */
 export const numbers = (value: string) =>
   (value.match(/\d+(?:[.,]\d+)*/g) ?? []).map((n) => n.replace(/,/g, "."));
+
 /**
  * Finds claims in AI text that no fact supports, as far as rules can recognise them. It cannot prove a
  * sentence true, so a manager still reads every text.

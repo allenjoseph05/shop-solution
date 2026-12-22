@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { CatalogProduct } from "../../utils/campaign-recommendation";
+import type { CatalogProduct } from "../../types/catalog-product";
 import { CATALOG } from "./recommendation-cases";
 
 // About 1,000 made-up products that fit none of the purchases in recommendation-cases.ts. They show what

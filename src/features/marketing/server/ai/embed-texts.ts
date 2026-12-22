@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import type { Vector } from "../utils/product-search";
+import type { Vector } from "../../utils/product-search";
 import { postToAi } from "./ai-provider";
 
 /** Qwen's embeddings can be cut to their first numbers. 512 keep the results and need a fifth of the space. */

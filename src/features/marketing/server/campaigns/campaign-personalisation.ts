@@ -7,11 +7,11 @@ import {
   type GroupRecommendation,
   type PersonalOptions,
   type PersonalParts,
-} from "../utils/campaign-personalisation";
+} from "../../utils/campaign-personalisation";
+import { optional } from "../optional";
 import {
   availableProduct,
   lookUpAll,
-  optional,
   relatedProducts,
 } from "./campaign-catalog";
 import { loadPurchases } from "./campaign-purchases";

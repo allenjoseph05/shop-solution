@@ -9,7 +9,7 @@ import {
   type CreativeOutput,
   type Fact,
 } from "../utils/experiment-creative";
-import { askLlm } from "./ask-llm";
+import { askLlm } from "./ai/ask-llm";
 
 export type CreativeResult =
   | { ok: true; draft: CreativeOutput; issues: CreativeIssue[] }

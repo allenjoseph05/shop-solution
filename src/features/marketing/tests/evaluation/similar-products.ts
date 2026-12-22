@@ -1,4 +1,4 @@
-import type { CatalogProduct } from "../../utils/campaign-recommendation";
+import type { CatalogProduct } from "../../types/catalog-product";
 
 /** Like Search's "similar": the same category, then shared details. The sample catalog has no orders. */
 export function similarProducts(
