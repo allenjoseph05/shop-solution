@@ -10,7 +10,6 @@ import {
   selectCandidates,
   standardMessage,
   toCandidates,
-  type CatalogProduct,
 } from "../../utils/campaign-recommendation";
 import { MAX_SHORTLIST } from "../../utils/product-search";
 import { embedProducts } from "./embed-products";
@@ -22,6 +21,7 @@ import {
   RECOMMENDATION_CASES,
   type RecommendationCase,
 } from "./recommendation-cases";
+import { similarProducts } from "./similar-products";
 
 // Runs the configured models on the made-up purchases and writes the report (MAR-72, MAR-73). The rules and
 // the product search are compared on a small and a bigger catalog. From the repo root:
@@ -45,22 +45,9 @@ const SETUPS = [
   ...setup,
   name: `${setup.label}, ${setup.catalog.length} products`,
 }));
-// The provider allows one request per second; an answer takes two, with the search four.
-const START_EVERY_MS = 3_000;
+// The provider allows one request per second; an answer takes two to six.
+const START_EVERY_MS = 5_000;
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** Like Search's "similar": the same category, then shared details. The sample catalog has no orders. */
-function similar(source: CatalogProduct) {
-  const shared = (product: CatalogProduct) =>
-    Object.entries(source.attributes).filter(
-      ([key, value]) => product.attributes[key] === value,
-    ).length;
-  return CATALOG.filter(
-    (p) => p.category === source.category && p.productId !== source.productId,
-  )
-    .sort((a, b) => shared(b) - shared(a))
-    .map((p) => p.productId);
-}
 
 const score = (names: string[], { best, fits }: RecommendationCase) => ({
   fitting: names.filter((n) => best.includes(n) || fits.includes(n)).length,
@@ -69,9 +56,14 @@ const score = (names: string[], { best, fits }: RecommendationCase) => ({
 
 const counter = new AsyncLocalStorage<{ calls: number }>();
 const realFetch = globalThis.fetch;
+let tooMany = 0;
 globalThis.fetch = (...args) => {
-  counter.getStore()!.calls++;
-  return realFetch(...args);
+  const count = counter.getStore(); // unset while the products are embedded
+  if (count) count.calls++;
+  return realFetch(...args).then((response) => {
+    if (response.status === 429) tooMany++;
+    return response;
+  });
 };
 
 const vectors = await embedProducts(BIG_CATALOG);
@@ -86,13 +78,13 @@ const cases = Object.entries(
     name,
     item,
     purchased: { ...known, attributes: item.attributes ?? known.attributes },
-    alike: similar(known),
+    alike: similarProducts(known, CATALOG),
   };
 });
 
 /** The same steps as the route: the search, or the rules when it is off or fails. */
 async function recommend(
-  { item, purchased, alike }: (typeof cases)[number],
+  { item, purchased }: (typeof cases)[number],
   { catalog, search }: (typeof SETUPS)[number],
 ) {
   const found = search
@@ -102,7 +94,7 @@ async function recommend(
     ? toCandidates(found.products, [])
     : selectCandidates(purchased.productId, catalog, {
         boughtTogether: [],
-        similar: alike.slice(0, 10),
+        similar: similarProducts(purchased, catalog).slice(0, 10),
       });
   const result = await generateCampaignRecommendation(
     item.email ?? EMAIL,
@@ -112,7 +104,6 @@ async function recommend(
   return { result, fellBack: search && !found };
 }
 
-counter.enterWith({ calls: 0 });
 const runs = await Promise.all(
   cases
     .flatMap((entry) => SETUPS.map((setup) => ({ entry, setup })))
@@ -202,6 +193,7 @@ judgement, not sales data. ${ABOUT_SET[SET]}
 - Models: \`${process.env.LLM_MODEL}\` with prompt \`${RECOMMENDATION_PROMPT_VERSION}\`, embeddings \`${embeddingVersion()}\`
 - The rules (MAR-72) give the AI up to ${MAX_CANDIDATES} products, the search (MAR-73) ${MAX_SHORTLIST}
 - Usable answers: ${percent(usable.length, runs.length)}. Searches that fell back to the rules: ${runs.filter((run) => run.fellBack).length}
+- Requests the provider refused because of its limit: ${tooMany}
 - Texts by the AI that passed every check: ${percent(ownText, usable.length)}; the others got the standard sentence
 - Time with rules: ${times(false)}. With the search: ${times(true)}. Stored product embeddings are not counted
 

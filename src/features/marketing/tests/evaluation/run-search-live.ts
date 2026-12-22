@@ -28,6 +28,7 @@ import {
   CHECK_CASES,
   RECOMMENDATION_CASES,
 } from "./recommendation-cases";
+import { similarProducts } from "./similar-products";
 
 // Compares ways to build the shortlist for the AI (MAR-73) and writes the report. From the repo root:
 //   node --env-file=.env --conditions=react-server --import tsx src/features/marketing/tests/evaluation/run-search-live.ts
@@ -124,7 +125,7 @@ function measure(
     } else
       list = selectCandidates(source.productId, catalog, {
         boughtTogether: [],
-        similar: [],
+        similar: similarProducts(source, catalog).slice(0, 10),
       })
         .slice(0, limit)
         .map(({ product }) => product);

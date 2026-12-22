@@ -229,8 +229,8 @@ seconds, the campaign is still sent without that part. The scheduling worker ask
 `BETTER_AUTH_URL`, so the app must be running there.
 
 **Evaluation:** made-up purchases on Marketplace's sample catalog, [tuning set](docs/recommendation-evaluation-tuning.md) and
-[check set](docs/recommendation-evaluation-check.md). The tuning report is older and covers the rules only. A run compares the rules with the product search and makes 130 to 180
-requests; the provider allows 400 per hour and 800 per day. Add `check` for the second set:
+[check set](docs/recommendation-evaluation-check.md). The tuning report is older and covers the rules only. A run compares the rules with the product search and makes about 210
+requests (check set: 150); the provider allows 400 per hour and 800 per day. Add `check` for the second set:
 
 ```sh
 node --env-file=.env --conditions=react-server --import tsx src/features/marketing/tests/evaluation/run-recommendation-live.ts
