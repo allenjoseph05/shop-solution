@@ -1,0 +1,605 @@
+FFFFFFF.F.FFFFF.FFFFFFF                                                  [100%]
+================================== FAILURES ===================================
+E   Failed: no option "Percent" for "Type"
+e2e\conftest.py:111: Failed: no option "Percent" for "Type"
+E   playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_label("Discount (%)")
+e2e\.venv\Lib\site-packages\playwright\_impl\utils\zones.py:58: playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_text("Enter a code.").visible.first with timeout 10000ms
+      - waiting for get_by_text("Enter a code.").visible.first
+    
+    Aria snapshot:
+    - complementary:
+      - paragraph: Marketing
+      - paragraph: Back-office
+      - text: M
+      - navigation "Back-office":
+        - link "Codes":
+          - /url: /admin/codes
+        - link "Subscribers":
+          - /url: /admin/subscribers
+        - link "Campaigns":
+          - /url: /admin/campaigns
+        - link "Reports":
+          - /url: /admin/reports
+      - paragraph: Marketing Manager
+      - button "Log out"
+    - main:
+      - link "\u2190 All codes":
+        - /url: /admin/codes
+      - paragraph: Discounts
+      - heading "New discount code" [level=1]
+      - paragraph: The code is active as soon as its start time is reached.
+      - alert:
+        - paragraph: The code could not be saved.
+        - paragraph: Check the highlighted fields below.
+      - group:
+        - text: Code
+        - paragraph: What the customer types at checkout and what it gives them.
+        - text: Code
+        - textbox "Code" [invalid]:
+          - /placeholder: WELCOME10
+        - paragraph: 3–32 letters, digits, - or _. Saved in capitals.
+        - list:
+          - listitem: "Invalid input: expected string, received undefined"
+        - text: Discount type
+        - combobox "Discount type":
+          - option "Percent (e.g. 10 % off each item)" [selected]
+          - option "Fixed amount (e.g. 5.00 off the order)"
+          - option "Free shipping (no amount needed)"
+        - text: Percent off
+        - textbox "Percent off":
+          - /placeholder: "10"
+        - text: "%"
+        - paragraph: More than 0, at most 100.
+        - text: Currency
+        - textbox "Currency":
+          - /placeholder: EUR
+          - text: EUR
+        - paragraph: Three-letter code, e.g. EUR.
+      - group:
+        - text: Validity
+        - paragraph: Times are in your local time zone. The end time is inclusive.
+        - text: Valid from
+        - textbox "Valid from"
+        - paragraph: Leave empty to start right away.
+        - text: Valid until
+        - textbox "Valid until"
+        - paragraph: Leave empty for no end date.
+      - group:
+        - text: Limits
+        - paragraph: Optional. Leave a field empty for no limit.
+        - text: Minimum order total
+        - textbox "Minimum order total":
+          - /placeholder: "20.00"
+        - paragraph: Order subtotal in EUR. Equal to the minimum passes.
+        - text: Maximum uses in total
+        - textbox "Maximum uses in total":
+          - /placeholder: "100"
+        - text: Maximum uses per customer
+        - textbox "Maximum uses per customer":
+          - /placeholder: "1"
+        - paragraph: Must not be more than the total.
+      - group:
+        - text: Campaign
+        - paragraph: Optional. Link the code to a campaign to credit its orders there.
+        - text: Campaign ID
+        - textbox "Campaign ID"
+        - paragraph: Campaign ID (UUID).
+      - button "Create code"
+      - link "Cancel":
+        - /url: /admin/codes
+    - alert
+e2e\test_j1_create_code.py:73: AssertionError: Locator expected to be visible
+E   Failed: no option "Percent" for "Type"
+e2e\conftest.py:111: Failed: no option "Percent" for "Type"
+E   playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_label("Discount (%)")
+e2e\.venv\Lib\site-packages\playwright\_impl\utils\zones.py:58: playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+E   Failed: no option "Percent" for "Type"
+e2e\conftest.py:111: Failed: no option "Percent" for "Type"
+E   playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_label("Discount (%)")
+e2e\.venv\Lib\site-packages\playwright\_impl\utils\zones.py:58: playwright._impl._errors.TimeoutError: Locator.fill: Timeout 30000ms exceeded.
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_text(re.compile(r"Loading discount codes\s?(…|\.\.\.)")).visible.first with timeout 10000ms
+      - waiting for get_by_text(re.compile(r"Loading discount codes\s?(…|\.\.\.)")).visible.first
+    
+    Aria snapshot:
+    - complementary:
+      - paragraph: Marketing
+      - paragraph: Back-office
+      - text: M
+      - navigation "Back-office":
+        - link "Codes":
+          - /url: /admin/codes
+        - link "Subscribers":
+          - /url: /admin/subscribers
+        - link "Campaigns":
+          - /url: /admin/campaigns
+        - link "Reports":
+          - /url: /admin/reports
+      - paragraph: Marketing Manager
+      - button "Log out"
+    - main:
+      - paragraph: Discounts
+      - heading "Discount codes" [level=1]
+      - paragraph: Codes customers enter at checkout. Codes are never deleted; deactivate a code to stop it from being used.
+      - link "New code":
+        - /url: /admin/codes/new
+      - group "Filter by status":
+        - button "All" [pressed]
+        - button "Active"
+        - button "Inactive"
+      - paragraph: Loading codes…
+    - alert
+e2e\test_j2_find_deactivate.py:42: AssertionError: Locator expected to be visible
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_text("Code WELCOME10_B977E3 was deactivated.").visible.first with timeout 10000ms
+      - waiting for get_by_text("Code WELCOME10_B977E3 was deactivated.").visible.first
+    
+    Aria snapshot:
+    - complementary:
+      - paragraph: Marketing
+      - paragraph: Back-office
+      - text: M
+      - navigation "Back-office":
+        - link "Codes":
+          - /url: /admin/codes
+        - link "Subscribers":
+          - /url: /admin/subscribers
+        - link "Campaigns":
+          - /url: /admin/campaigns
+        - link "Reports":
+          - /url: /admin/reports
+      - paragraph: Marketing Manager
+      - button "Log out"
+    - main:
+      - paragraph: Discounts
+      - heading "Discount codes" [level=1]
+      - paragraph: Codes customers enter at checkout. Codes are never deleted; deactivate a code to stop it from being used.
+      - link "New code":
+        - /url: /admin/codes/new
+      - group "Filter by status":
+        - button "All" [pressed]
+        - button "Active"
+        - button "Inactive"
+      - status: WELCOME10_B977E3 is now inactive.
+      - table:
+        - rowgroup:
+          - row "Code Discount Valid Limits Status Actions":
+            - columnheader "Code"
+            - columnheader "Discount"
+            - columnheader "Valid"
+            - columnheader "Limits"
+            - columnheader "Status"
+            - columnheader "Actions"
+        - rowgroup:
+          - row "WELCOME10_B977E3 10 % off From 11 Nov 2026, 22:48, no end date No limits Inactive Edit WELCOME10_B977E3":
+            - cell "WELCOME10_B977E3":
+              - link "WELCOME10_B977E3":
+                - /url: /admin/codes/a681657e-be7c-4f4a-8462-bb037a44da4a
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 22:48, no end date"
+            - cell "No limits"
+            - cell "Inactive"
+            - cell "Edit WELCOME10_B977E3":
+              - link "Edit WELCOME10_B977E3":
+                - /url: /admin/codes/a681657e-be7c-4f4a-8462-bb037a44da4a
+                - text: Edit
+          - row "OLD5_351E4F 10 % off From 11 Nov 2026, 22:48, no end date No limits Inactive Edit OLD5_351E4F":
+            - cell "OLD5_351E4F":
+              - link "OLD5_351E4F":
+                - /url: /admin/codes/e4bef97b-e45b-4827-ab83-0a865bf7873f
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 22:48, no end date"
+            - cell "No limits"
+            - cell "Inactive"
+            - cell "Edit OLD5_351E4F":
+              - link "Edit OLD5_351E4F":
+                - /url: /admin/codes/e4bef97b-e45b-4827-ab83-0a865bf7873f
+                - text: Edit
+          - row "WELCOME10_CD70E4 10 % off From 11 Nov 2026, 22:48, no end date No limits Active Edit WELCOME10_CD70E4 Deactivate WELCOME10_CD70E4":
+            - cell "WELCOME10_CD70E4":
+              - link "WELCOME10_CD70E4":
+                - /url: /admin/codes/4a6e73b4-7f85-4331-ad44-83de37edaa5a
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 22:48, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_CD70E4 Deactivate WELCOME10_CD70E4":
+              - link "Edit WELCOME10_CD70E4":
+                - /url: /admin/codes/4a6e73b4-7f85-4331-ad44-83de37edaa5a
+                - text: Edit
+              - button "Deactivate WELCOME10_CD70E4": Deactivate
+          - row "WELCOME10_3A9BB9 10 % off From 11 Nov 2026, 22:46, no end date No limits Active Edit WELCOME10_3A9BB9 Deactivate WELCOME10_3A9BB9":
+            - cell "WELCOME10_3A9BB9":
+              - link "WELCOME10_3A9BB9":
+                - /url: /admin/codes/714878c3-7bc3-4f6c-afc6-396c1775bef7
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 22:46, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_3A9BB9 Deactivate WELCOME10_3A9BB9":
+              - link "Edit WELCOME10_3A9BB9":
+                - /url: /admin/codes/714878c3-7bc3-4f6c-afc6-396c1775bef7
+                - text: Edit
+              - button "Deactivate WELCOME10_3A9BB9": Deactivate
+          - row "WELCOME10_8D9E23 10 % off From 11 Nov 2026, 14:33, no end date No limits Active Edit WELCOME10_8D9E23 Deactivate WELCOME10_8D9E23":
+            - cell "WELCOME10_8D9E23":
+              - link "WELCOME10_8D9E23":
+                - /url: /admin/codes/5dcba6cc-157c-4069-9da9-fdb18bbbbc55
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:33, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_8D9E23 Deactivate WELCOME10_8D9E23":
+              - link "Edit WELCOME10_8D9E23":
+                - /url: /admin/codes/5dcba6cc-157c-4069-9da9-fdb18bbbbc55
+                - text: Edit
+              - button "Deactivate WELCOME10_8D9E23": Deactivate
+          - row "WELCOME10_D259DE 10 % off From 11 Nov 2026, 14:33, no end date No limits Inactive Edit WELCOME10_D259DE":
+            - cell "WELCOME10_D259DE":
+              - link "WELCOME10_D259DE":
+                - /url: /admin/codes/6d5a115e-fff7-4072-b280-582f04f2c3b6
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:33, no end date"
+            - cell "No limits"
+            - cell "Inactive"
+            - cell "Edit WELCOME10_D259DE":
+              - link "Edit WELCOME10_D259DE":
+                - /url: /admin/codes/6d5a115e-fff7-4072-b280-582f04f2c3b6
+                - text: Edit
+          - row "OLD5_01C471 10 % off From 11 Nov 2026, 14:33, no end date No limits Inactive Edit OLD5_01C471":
+            - cell "OLD5_01C471":
+              - link "OLD5_01C471":
+                - /url: /admin/codes/171744ed-89e3-4b11-ae66-7cade8b7e74a
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:33, no end date"
+            - cell "No limits"
+            - cell "Inactive"
+            - cell "Edit OLD5_01C471":
+              - link "Edit OLD5_01C471":
+                - /url: /admin/codes/171744ed-89e3-4b11-ae66-7cade8b7e74a
+                - text: Edit
+          - row "WELCOME10_5C6C5D 10 % off From 11 Nov 2026, 14:33, no end date No limits Active Edit WELCOME10_5C6C5D Deactivate WELCOME10_5C6C5D":
+            - cell "WELCOME10_5C6C5D":
+              - link "WELCOME10_5C6C5D":
+                - /url: /admin/codes/ea0b835f-b22d-4a86-be3c-e0136a4acd78
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:33, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_5C6C5D Deactivate WELCOME10_5C6C5D":
+              - link "Edit WELCOME10_5C6C5D":
+                - /url: /admin/codes/ea0b835f-b22d-4a86-be3c-e0136a4acd78
+                - text: Edit
+              - button "Deactivate WELCOME10_5C6C5D": Deactivate
+          - row "WELCOME10_F1ABEB 10 % off From 11 Nov 2026, 14:32, no end date No limits Active Edit WELCOME10_F1ABEB Deactivate WELCOME10_F1ABEB":
+            - cell "WELCOME10_F1ABEB":
+              - link "WELCOME10_F1ABEB":
+                - /url: /admin/codes/3a014367-5e88-49c2-92c8-08d8ae54cb24
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:32, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_F1ABEB Deactivate WELCOME10_F1ABEB":
+              - link "Edit WELCOME10_F1ABEB":
+                - /url: /admin/codes/3a014367-5e88-49c2-92c8-08d8ae54cb24
+                - text: Edit
+              - button "Deactivate WELCOME10_F1ABEB": Deactivate
+          - row "WELCOME10_00202A 10 % off From 11 Nov 2026, 14:29, no end date No limits Active Edit WELCOME10_00202A Deactivate WELCOME10_00202A":
+            - cell "WELCOME10_00202A":
+              - link "WELCOME10_00202A":
+                - /url: /admin/codes/1ce27f88-c742-49b4-8fb5-c9b34a1f8029
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:29, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_00202A Deactivate WELCOME10_00202A":
+              - link "Edit WELCOME10_00202A":
+                - /url: /admin/codes/1ce27f88-c742-49b4-8fb5-c9b34a1f8029
+                - text: Edit
+              - button "Deactivate WELCOME10_00202A": Deactivate
+          - row "WELCOME10_481C97 10 % off From 11 Nov 2026, 14:29, no end date No limits Inactive Edit WELCOME10_481C97":
+            - cell "WELCOME10_481C97":
+              - link "WELCOME10_481C97":
+                - /url: /admin/codes/270e6d20-60ad-4151-bbf5-5344f81f9fe3
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:29, no end date"
+            - cell "No limits"
+            - cell "Inactive"
+            - cell "Edit WELCOME10_481C97":
+              - link "Edit WELCOME10_481C97":
+                - /url: /admin/codes/270e6d20-60ad-4151-bbf5-5344f81f9fe3
+                - text: Edit
+          - row "OLD5_5E1345 10 % off From 11 Nov 2026, 14:29, no end date No limits Inactive Edit OLD5_5E1345":
+            - cell "OLD5_5E1345":
+              - link "OLD5_5E1345":
+                - /url: /admin/codes/10e27179-cedc-444e-89b1-bf5c8c88da7a
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:29, no end date"
+            - cell "No limits"
+            - cell "Inactive"
+            - cell "Edit OLD5_5E1345":
+              - link "Edit OLD5_5E1345":
+                - /url: /admin/codes/10e27179-cedc-444e-89b1-bf5c8c88da7a
+                - text: Edit
+          - row "WELCOME10_BF3598 10 % off From 11 Nov 2026, 14:29, no end date No limits Active Edit WELCOME10_BF3598 Deactivate WELCOME10_BF3598":
+            - cell "WELCOME10_BF3598":
+              - link "WELCOME10_BF3598":
+                - /url: /admin/codes/83384630-a3ce-461e-a2c6-9946c3cbfb5e
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:29, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_BF3598 Deactivate WELCOME10_BF3598":
+              - link "Edit WELCOME10_BF3598":
+                - /url: /admin/codes/83384630-a3ce-461e-a2c6-9946c3cbfb5e
+                - text: Edit
+              - button "Deactivate WELCOME10_BF3598": Deactivate
+          - row "WELCOME10_B967D5 10 % off From 11 Nov 2026, 14:28, no end date No limits Active Edit WELCOME10_B967D5 Deactivate WELCOME10_B967D5":
+            - cell "WELCOME10_B967D5":
+              - link "WELCOME10_B967D5":
+                - /url: /admin/codes/59ea9968-8f75-4e8e-9154-15888bca851c
+            - cell "10 % off"
+            - cell "From 11 Nov 2026, 14:28, no end date"
+            - cell "No limits"
+            - cell "Active"
+            - cell "Edit WELCOME10_B967D5 Deactivate WELCOME10_B967D5":
+              - link "Edit WELCOME10_B967D5":
+                - /url: /admin/codes/59ea9968-8f75-4e8e-9154-15888bca851c
+                - text: Edit
+              - button "Deactivate WELCOME10_B967D5": Deactivate
+    - alert
+e2e\test_j2_find_deactivate.py:74: AssertionError: Locator expected to be visible
+E   playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_role("dialog").or_(get_by_role("alertdialog")).get_by_role("button", name="Cancel")
+e2e\.venv\Lib\site-packages\playwright\_impl\utils\zones.py:58: playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_text("The marketing service is not available. Please try again later.").visible.first with timeout 10000ms
+      - waiting for get_by_text("The marketing service is not available. Please try again later.").visible.first
+    
+    Aria snapshot:
+    - complementary:
+      - paragraph: Marketing
+      - paragraph: Back-office
+      - text: M
+      - navigation "Back-office":
+        - link "Codes":
+          - /url: /admin/codes
+        - link "Subscribers":
+          - /url: /admin/subscribers
+        - link "Campaigns":
+          - /url: /admin/campaigns
+        - link "Reports":
+          - /url: /admin/reports
+      - paragraph: Marketing Manager
+      - button "Log out"
+    - main:
+      - paragraph: Discounts
+      - heading "Discount codes" [level=1]
+      - paragraph: Codes customers enter at checkout. Codes are never deleted; deactivate a code to stop it from being used.
+      - link "New code":
+        - /url: /admin/codes/new
+      - group "Filter by status":
+        - button "All" [pressed]
+        - button "Active"
+        - button "Inactive"
+      - alert:
+        - paragraph: The codes could not be loaded. Internal error.
+        - button "Try again"
+    - alert
+e2e\test_j2_find_deactivate.py:104: AssertionError: Locator expected to be visible
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_text("The marketing service is not available. Please try again later.").visible.first with timeout 10000ms
+      - waiting for get_by_text("The marketing service is not available. Please try again later.").visible.first
+    
+    Aria snapshot:
+    - complementary:
+      - paragraph: Marketing
+      - paragraph: Back-office
+      - text: M
+      - navigation "Back-office":
+        - link "Codes":
+          - /url: /admin/codes
+        - link "Subscribers":
+          - /url: /admin/subscribers
+        - link "Campaigns":
+          - /url: /admin/campaigns
+        - link "Reports":
+          - /url: /admin/reports
+      - paragraph: Marketing Manager
+      - button "Log out"
+    - main:
+      - paragraph: Discounts
+      - heading "Discount codes" [level=1]
+      - paragraph: Codes customers enter at checkout. Codes are never deleted; deactivate a code to stop it from being used.
+      - link "New code":
+        - /url: /admin/codes/new
+      - group "Filter by status":
+        - button "All" [pressed]
+        - button "Active"
+        - button "Inactive"
+      - alert:
+        - paragraph: The codes could not be loaded. The server could not be reached. Please try again.
+        - button "Try again"
+    - alert
+e2e\test_j2_find_deactivate.py:104: AssertionError: Locator expected to be visible
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_text("You do not have permission to manage discount codes.").visible.first with timeout 10000ms
+      - waiting for get_by_text("You do not have permission to manage discount codes.").visible.first
+    
+    Aria snapshot:
+    - main:
+      - paragraph: 403 · Forbidden
+      - heading "You do not have access" [level=1]
+      - paragraph: This account does not have the marketing_manager role.
+      - button "Log out"
+    - alert
+e2e\test_j2_find_deactivate.py:112: AssertionError: Locator expected to be visible
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_role("heading", name="Subscription confirmed") with timeout 10000ms
+      - waiting for get_by_role("heading", name="Subscription confirmed")
+    
+    Aria snapshot:
+    - main:
+      - region "You're subscribed":
+        - paragraph: Subscription confirmed
+        - heading "You're subscribed" [level=1]
+        - paragraph: Thanks for confirming your email address. You will now receive our newsletter with offers and news.
+        - paragraph: Every newsletter contains a link to unsubscribe at any time.
+        - paragraph: You can close this page now.
+    - alert
+e2e\test_j3_newsletter.py:31: AssertionError: Locator expected to be visible
+E   AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_have_attribute" get_by_role("link", name="Continue shopping") with timeout 10000ms
+      - waiting for get_by_role("link", name="Continue shopping")
+    
+    Aria snapshot:
+    - main:
+      - region "You're subscribed":
+        - paragraph: Subscription confirmed
+        - heading "You're subscribed" [level=1]
+        - paragraph: Thanks for confirming your email address. You will now receive our newsletter with offers and news.
+        - paragraph: Every newsletter contains a link to unsubscribe at any time.
+        - paragraph: You can close this page now.
+    - alert
+e2e\test_j3_newsletter.py:40: AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+E   AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_have_attribute" get_by_role("link", name="Continue shopping") with timeout 10000ms
+      - waiting for get_by_role("link", name="Continue shopping")
+    
+    Aria snapshot:
+    - main:
+      - region "You've been unsubscribed":
+        - paragraph: Unsubscribed
+        - heading "You've been unsubscribed" [level=1]
+        - paragraph: You will not receive any more newsletters from us. If you opened this link again, nothing has changed.
+        - paragraph: Emails about your orders, such as order confirmations, are not affected.
+        - paragraph: You can close this page now.
+    - alert
+e2e\test_j3_newsletter.py:40: AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+E   AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_have_attribute" get_by_role("link", name="Continue shopping") with timeout 10000ms
+      - waiting for get_by_role("link", name="Continue shopping")
+    
+    Aria snapshot:
+    - main:
+      - region "This link doesn't work":
+        - paragraph: Link not valid
+        - heading "This link doesn't work" [level=1]
+        - paragraph: The link is incomplete, unknown or has already been used. If you already confirmed your subscription, you don't need to do anything.
+        - paragraph: Otherwise, sign up for the newsletter again and we will send you a new confirmation email.
+        - paragraph: You can close this page now.
+    - alert
+e2e\test_j3_newsletter.py:40: AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_role("heading", name="Subscription confirmed") with timeout 10000ms
+      - waiting for get_by_role("heading", name="Subscription confirmed")
+    
+    Aria snapshot:
+    - main:
+      - region "You're subscribed":
+        - paragraph: Subscription confirmed
+        - heading "You're subscribed" [level=1]
+        - paragraph: Thanks for confirming your email address. You will now receive our newsletter with offers and news.
+        - paragraph: Every newsletter contains a link to unsubscribe at any time.
+        - paragraph: You can close this page now.
+    - alert
+e2e\test_j3_newsletter.py:47: AssertionError: Locator expected to be visible
+E   AssertionError: Locator expected to be visible
+    Actual value: None
+    Error: element(s) not found 
+    Call log:
+      - Expect "to_be_visible" get_by_role("heading", name="This link does not work") with timeout 10000ms
+      - waiting for get_by_role("heading", name="This link does not work")
+    
+    Aria snapshot:
+    - main:
+      - region "This link doesn't work":
+        - paragraph: Link not valid
+        - heading "This link doesn't work" [level=1]
+        - paragraph: The link is incomplete, unknown or has already been used. If you already confirmed your subscription, you don't need to do anything.
+        - paragraph: Otherwise, sign up for the newsletter again and we will send you a new confirmation email.
+        - paragraph: You can close this page now.
+    - alert
+e2e\test_j3_newsletter.py:59: AssertionError: Locator expected to be visible
+E   playwright._impl._errors.TimeoutError: Locator.evaluate: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_role("radio", name="Percent", exact=True)
+e2e\.venv\Lib\site-packages\playwright\_impl\channel_owner.py:398: playwright._impl._errors.TimeoutError: Locator.evaluate: Timeout 30000ms exceeded.
+============================== warnings summary ===============================
+test_j1_create_code.py::test_ac1_create_percent_code[chromium]
+  e2e\.venv\Lib\site-packages\_pytest\fixtures.py:1392: PytestRemovedIn10Warning: Session-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'base_url' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED test_j2_find_deactivate.py::test_ac8_empty_list[chromium]
+PASSED test_j2_find_deactivate.py::test_ac10_filter_inactive[chromium]
+PASSED test_j2_find_deactivate.py::test_ac15_not_logged_in_goes_to_login[chromium]
+FAILED test_j1_create_code.py::test_ac1_create_percent_code[chromium] - Faile...
+FAILED test_j1_create_code.py::test_ac2_duplicate_code_keeps_form[chromium]
+FAILED test_j1_create_code.py::test_ac3_empty_code_sends_nothing[chromium] - ...
+FAILED test_j1_create_code.py::test_ac4_percent_above_100_sends_nothing[chromium]
+FAILED test_j1_create_code.py::test_ac5_end_before_start_sends_nothing[chromium]
+FAILED test_j1_create_code.py::test_ac6_free_shipping_hides_discount[chromium]
+FAILED test_j1_create_code.py::test_ac7_loading_while_creating[chromium] - pl...
+FAILED test_j2_find_deactivate.py::test_ac9_loading_list[chromium] - Assertio...
+FAILED test_j2_find_deactivate.py::test_ac11_deactivate[chromium] - Assertion...
+FAILED test_j2_find_deactivate.py::test_ac12_cancel_deactivate[chromium] - pl...
+FAILED test_j2_find_deactivate.py::test_ac13_service_down[chromium-error_500]
+FAILED test_j2_find_deactivate.py::test_ac13_service_down[chromium-no_answer]
+FAILED test_j2_find_deactivate.py::test_ac14_viewer_has_no_permission[chromium]
+FAILED test_j3_newsletter.py::test_ac16_confirm[chromium] - AssertionError: L...
+FAILED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-confirmed]
+FAILED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-unsubscribed]
+FAILED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-invalid]
+FAILED test_j3_newsletter.py::test_ac18_used_link_does_not_work[chromium] - A...
+FAILED test_j3_newsletter.py::test_ac19_link_without_token[chromium] - Assert...
+FAILED test_keyboard.py::test_ac20_keyboard_only[chromium] - playwright._impl...
+20 failed, 3 passed, 1 warning in 297.28s (0:04:57)

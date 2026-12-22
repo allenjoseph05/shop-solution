@@ -1,0 +1,912 @@
+FFFFFFFFF.F.FFF..FFFF.F                                                  [100%]
+================================== FAILURES ===================================
+___________________ test_ac1_create_percent_code[chromium] ____________________
+test_j1_create_code.py:32: in test_ac1_create_percent_code
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:32
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+________________ test_ac2_duplicate_code_keeps_form[chromium] _________________
+test_j1_create_code.py:50: in test_ac2_duplicate_code_keeps_form
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:32
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+_________________ test_ac3_empty_code_sends_nothing[chromium] _________________
+test_j1_create_code.py:69: in test_ac3_empty_code_sends_nothing
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:32
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+_____________ test_ac4_percent_above_100_sends_nothing[chromium] ______________
+test_j1_create_code.py:79: in test_ac4_percent_above_100_sends_nothing
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:32
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+______________ test_ac5_end_before_start_sends_nothing[chromium] ______________
+test_j1_create_code.py:92: in test_ac5_end_before_start_sends_nothing
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:32
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+_______________ test_ac6_free_shipping_hides_discount[chromium] _______________
+test_j1_create_code.py:106: in test_ac6_free_shipping_hides_discount
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:32
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+__________________ test_ac7_loading_while_creating[chromium] __________________
+test_j1_create_code.py:120: in test_ac7_loading_while_creating
+    open_form(manager_page)
+test_j1_create_code.py:26: in open_form
+    expect(page.get_by_role("heading", name="New discount code")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("heading", name="New discount code") with timeout 10000ms
+E     - waiting for get_by_role("heading", name="New discount code")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code"
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent" [selected]
+E       - option "Fixed amount"
+E       - option "Free shipping"
+E     - text: Percent (%)
+E     - spinbutton "Percent (%)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:33
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+________________________ test_ac8_empty_list[chromium] ________________________
+test_j2_find_deactivate.py:33: in test_ac8_empty_list
+    expect(text(manager_page, "No discount codes yet.")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_text("No discount codes yet.").visible.first with timeout 10000ms
+E     - waiting for get_by_text("No discount codes yet.").visible.first
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - paragraph: Codes
+E     - heading "Discount codes" [level=1]
+E     - link "New code":
+E       - /url: /admin/codes/new
+E     - group "Filter by status":
+E       - button "All" [pressed]
+E       - button "Active"
+E       - button "Inactive"
+E     - textbox "Search by code"
+E     - paragraph: No discount codes yet
+E     - link "New code":
+E       - /url: /admin/codes/new
+E   - alert
+_______________________ test_ac9_loading_list[chromium] _______________________
+test_j2_find_deactivate.py:42: in test_ac9_loading_list
+    expect(text(manager_page, re.compile(r"Loading discount codes\s?(…|\.\.\.)"))).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_text(re.compile(r"Loading discount codes\s?(…|\.\.\.)")).visible.first with timeout 10000ms
+E     - waiting for get_by_text(re.compile(r"Loading discount codes\s?(…|\.\.\.)")).visible.first
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - paragraph: Codes
+E     - heading "Discount codes" [level=1]
+E     - link "New code":
+E       - /url: /admin/codes/new
+E     - group "Filter by status":
+E       - button "All" [pressed]
+E       - button "Active"
+E       - button "Inactive"
+E     - textbox "Search by code"
+E     - status "Loading codes"
+E   - alert
+_______________________ test_ac11_deactivate[chromium] ________________________
+test_j2_find_deactivate.py:74: in test_ac11_deactivate
+    expect(text(manager_page, f"Code {code} was deactivated.")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_text("Code WELCOME10_D259DE was deactivated.").visible.first with timeout 10000ms
+E     - waiting for get_by_text("Code WELCOME10_D259DE was deactivated.").visible.first
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - paragraph: Codes
+E     - heading "Discount codes" [level=1]
+E     - link "New code":
+E       - /url: /admin/codes/new
+E     - status: WELCOME10_D259DE deactivated
+E     - group "Filter by status":
+E       - button "All" [pressed]
+E       - button "Active"
+E       - button "Inactive"
+E     - textbox "Search by code"
+E     - table:
+E       - rowgroup:
+E         - row "Code Type Value Valid Limits Min. order Status Actions":
+E           - columnheader "Code"
+E           - columnheader "Type"
+E           - columnheader "Value"
+E           - columnheader "Valid"
+E           - columnheader "Limits"
+E           - columnheader "Min. order"
+E           - columnheader "Status"
+E           - columnheader "Actions"
+E       - rowgroup:
+E         - row "WELCOME10_D259DE Percent 10 % from Nov 11, 2026, 2:33 PM · no end — — Inactive Edit WELCOME10_D259DE":
+E           - cell "WELCOME10_D259DE"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:33 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Inactive"
+E           - cell "Edit WELCOME10_D259DE":
+E             - link "Edit WELCOME10_D259DE":
+E               - /url: /admin/codes/6d5a115e-fff7-4072-b280-582f04f2c3b6
+E               - text: Edit
+E         - row "OLD5_01C471 Percent 10 % from Nov 11, 2026, 2:33 PM · no end — — Inactive Edit OLD5_01C471":
+E           - cell "OLD5_01C471"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:33 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Inactive"
+E           - cell "Edit OLD5_01C471":
+E             - link "Edit OLD5_01C471":
+E               - /url: /admin/codes/171744ed-89e3-4b11-ae66-7cade8b7e74a
+E               - text: Edit
+E         - row "WELCOME10_5C6C5D Percent 10 % from Nov 11, 2026, 2:33 PM · no end — — Active Edit WELCOME10_5C6C5D Deactivate WELCOME10_5C6C5D":
+E           - cell "WELCOME10_5C6C5D"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:33 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Active"
+E           - cell "Edit WELCOME10_5C6C5D Deactivate WELCOME10_5C6C5D":
+E             - link "Edit WELCOME10_5C6C5D":
+E               - /url: /admin/codes/ea0b835f-b22d-4a86-be3c-e0136a4acd78
+E               - text: Edit
+E             - button "Deactivate WELCOME10_5C6C5D": Deactivate
+E         - row "WELCOME10_F1ABEB Percent 10 % from Nov 11, 2026, 2:32 PM · no end — — Active Edit WELCOME10_F1ABEB Deactivate WELCOME10_F1ABEB":
+E           - cell "WELCOME10_F1ABEB"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:32 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Active"
+E           - cell "Edit WELCOME10_F1ABEB Deactivate WELCOME10_F1ABEB":
+E             - link "Edit WELCOME10_F1ABEB":
+E               - /url: /admin/codes/3a014367-5e88-49c2-92c8-08d8ae54cb24
+E               - text: Edit
+E             - button "Deactivate WELCOME10_F1ABEB": Deactivate
+E         - row "WELCOME10_00202A Percent 10 % from Nov 11, 2026, 2:29 PM · no end — — Active Edit WELCOME10_00202A Deactivate WELCOME10_00202A":
+E           - cell "WELCOME10_00202A"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:29 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Active"
+E           - cell "Edit WELCOME10_00202A Deactivate WELCOME10_00202A":
+E             - link "Edit WELCOME10_00202A":
+E               - /url: /admin/codes/1ce27f88-c742-49b4-8fb5-c9b34a1f8029
+E               - text: Edit
+E             - button "Deactivate WELCOME10_00202A": Deactivate
+E         - row "WELCOME10_481C97 Percent 10 % from Nov 11, 2026, 2:29 PM · no end — — Inactive Edit WELCOME10_481C97":
+E           - cell "WELCOME10_481C97"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:29 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Inactive"
+E           - cell "Edit WELCOME10_481C97":
+E             - link "Edit WELCOME10_481C97":
+E               - /url: /admin/codes/270e6d20-60ad-4151-bbf5-5344f81f9fe3
+E               - text: Edit
+E         - row "OLD5_5E1345 Percent 10 % from Nov 11, 2026, 2:29 PM · no end — — Inactive Edit OLD5_5E1345":
+E           - cell "OLD5_5E1345"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:29 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Inactive"
+E           - cell "Edit OLD5_5E1345":
+E             - link "Edit OLD5_5E1345":
+E               - /url: /admin/codes/10e27179-cedc-444e-89b1-bf5c8c88da7a
+E               - text: Edit
+E         - row "WELCOME10_BF3598 Percent 10 % from Nov 11, 2026, 2:29 PM · no end — — Active Edit WELCOME10_BF3598 Deactivate WELCOME10_BF3598":
+E           - cell "WELCOME10_BF3598"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:29 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Active"
+E           - cell "Edit WELCOME10_BF3598 Deactivate WELCOME10_BF3598":
+E             - link "Edit WELCOME10_BF3598":
+E               - /url: /admin/codes/83384630-a3ce-461e-a2c6-9946c3cbfb5e
+E               - text: Edit
+E             - button "Deactivate WELCOME10_BF3598": Deactivate
+E         - row "WELCOME10_B967D5 Percent 10 % from Nov 11, 2026, 2:28 PM · no end — — Active Edit WELCOME10_B967D5 Deactivate WELCOME10_B967D5":
+E           - cell "WELCOME10_B967D5"
+E           - cell "Percent"
+E           - cell "10 %"
+E           - cell "from Nov 11, 2026, 2:28 PM · no end"
+E           - cell "—"
+E           - cell "—"
+E           - cell "Active"
+E           - cell "Edit WELCOME10_B967D5 Deactivate WELCOME10_B967D5":
+E             - link "Edit WELCOME10_B967D5":
+E               - /url: /admin/codes/59ea9968-8f75-4e8e-9154-15888bca851c
+E               - text: Edit
+E             - button "Deactivate WELCOME10_B967D5": Deactivate
+E   - alert
+_________________ test_ac13_service_down[chromium-error_500] __________________
+test_j2_find_deactivate.py:104: in test_ac13_service_down
+    expect(text(manager_page, SERVICE_DOWN)).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_text("The marketing service is not available. Please try again later.").visible.first with timeout 10000ms
+E     - waiting for get_by_text("The marketing service is not available. Please try again later.").visible.first
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - paragraph: Codes
+E     - heading "Discount codes" [level=1]
+E     - link "New code":
+E       - /url: /admin/codes/new
+E     - group "Filter by status":
+E       - button "All" [pressed]
+E       - button "Active"
+E       - button "Inactive"
+E     - textbox "Search by code"
+E     - alert: Internal error.
+E     - button "Retry"
+E   - alert
+_________________ test_ac13_service_down[chromium-no_answer] __________________
+test_j2_find_deactivate.py:104: in test_ac13_service_down
+    expect(text(manager_page, SERVICE_DOWN)).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_text("The marketing service is not available. Please try again later.").visible.first with timeout 10000ms
+E     - waiting for get_by_text("The marketing service is not available. Please try again later.").visible.first
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - paragraph: Codes
+E     - heading "Discount codes" [level=1]
+E     - link "New code":
+E       - /url: /admin/codes/new
+E     - group "Filter by status":
+E       - button "All" [pressed]
+E       - button "Active"
+E       - button "Inactive"
+E     - textbox "Search by code"
+E     - alert: Could not reach the server.
+E     - button "Retry"
+E   - alert
+________________ test_ac14_viewer_has_no_permission[chromium] _________________
+test_j2_find_deactivate.py:112: in test_ac14_viewer_has_no_permission
+    expect(text(viewer_page, "You do not have permission to manage discount codes.")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_text("You do not have permission to manage discount codes.").visible.first with timeout 10000ms
+E     - waiting for get_by_text("You do not have permission to manage discount codes.").visible.first
+E   
+E   Aria snapshot:
+E   - main:
+E     - paragraph: 403 · Forbidden
+E     - heading "You do not have access" [level=1]
+E     - paragraph: This account does not have the marketing_manager role.
+E     - button "Log out"
+E   - alert
+_____ test_ac17_continue_shopping_leads_to_storefront[chromium-confirmed] _____
+test_j3_newsletter.py:40: in test_ac17_continue_shopping_leads_to_storefront
+    expect(link).to_have_attribute("href", STOREFRONT_URL)
+E   AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_have_attribute" get_by_role("link", name="Continue shopping") with timeout 10000ms
+E     - waiting for get_by_role("link", name="Continue shopping")
+E   
+E   Aria snapshot:
+E   - main:
+E     - heading "Subscription confirmed" [level=1]
+E     - paragraph: Thank you. You will now receive our newsletter.
+E   - alert
+___ test_ac17_continue_shopping_leads_to_storefront[chromium-unsubscribed] ____
+test_j3_newsletter.py:40: in test_ac17_continue_shopping_leads_to_storefront
+    expect(link).to_have_attribute("href", STOREFRONT_URL)
+E   AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_have_attribute" get_by_role("link", name="Continue shopping") with timeout 10000ms
+E     - waiting for get_by_role("link", name="Continue shopping")
+E   
+E   Aria snapshot:
+E   - main:
+E     - heading "You are unsubscribed" [level=1]
+E     - paragraph: You will not receive our newsletter any more. You can subscribe again at any time.
+E   - alert
+______ test_ac17_continue_shopping_leads_to_storefront[chromium-invalid] ______
+test_j3_newsletter.py:40: in test_ac17_continue_shopping_leads_to_storefront
+    expect(link).to_have_attribute("href", STOREFRONT_URL)
+E   AssertionError: Locator expected to have attribute 'http://localhost:3001/'
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_have_attribute" get_by_role("link", name="Continue shopping") with timeout 10000ms
+E     - waiting for get_by_role("link", name="Continue shopping")
+E   
+E   Aria snapshot:
+E   - main:
+E     - heading "This link does not work" [level=1]
+E     - paragraph: It may have been used already or it is not complete. If you want our newsletter, please sign up again.
+E   - alert
+_________________ test_ac18_used_link_does_not_work[chromium] _________________
+test_j3_newsletter.py:52: in test_ac18_used_link_does_not_work
+    expect(page.get_by_role("link", name="Continue shopping")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_role("link", name="Continue shopping") with timeout 10000ms
+E     - waiting for get_by_role("link", name="Continue shopping")
+E   
+E   Aria snapshot:
+E   - main:
+E     - heading "This link does not work" [level=1]
+E     - paragraph: It may have been used already or it is not complete. If you want our newsletter, please sign up again.
+E   - alert
+______________________ test_ac20_keyboard_only[chromium] ______________________
+test_keyboard.py:30: in test_ac20_keyboard_only
+    expect(page.get_by_label("Discount amount")).to_be_visible()
+E   AssertionError: Locator expected to be visible
+E   Actual value: None
+E   Error: element(s) not found 
+E   Call log:
+E     - Expect "to_be_visible" get_by_label("Discount amount") with timeout 10000ms
+E     - waiting for get_by_label("Discount amount")
+E   
+E   Aria snapshot:
+E   - complementary:
+E     - paragraph: Marketing
+E     - paragraph: Back-office
+E     - text: M
+E     - navigation "Back-office":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - link "Subscribers":
+E         - /url: /admin/subscribers
+E       - link "Campaigns":
+E         - /url: /admin/campaigns
+E       - link "Reports":
+E         - /url: /admin/reports
+E     - paragraph: Marketing Manager
+E     - button "Log out"
+E   - main:
+E     - navigation "Breadcrumb":
+E       - link "Codes":
+E         - /url: /admin/codes
+E       - text: New code
+E     - heading "New code" [level=1]
+E     - text: Code
+E     - textbox "Code": KEYS_26841F
+E     - paragraph: "3–32 characters: letters, digits, - and _"
+E     - text: Type
+E     - combobox "Type":
+E       - option "Percent"
+E       - option "Fixed amount" [selected]
+E       - option "Free shipping"
+E     - text: Amount (EUR)
+E     - spinbutton "Amount (EUR)"
+E     - text: Currency
+E     - textbox "Currency": EUR
+E     - text: Valid from
+E     - textbox "Valid from": 2026-11-11T14:35
+E     - text: Valid to
+E     - textbox "Valid to"
+E     - text: Max uses total
+E     - spinbutton "Max uses total"
+E     - text: Max uses per customer
+E     - spinbutton "Max uses per customer"
+E     - text: Minimum order total
+E     - spinbutton "Minimum order total"
+E     - text: Campaign ID
+E     - textbox "Campaign ID"
+E     - button "Create code"
+E     - link "Cancel":
+E       - /url: /admin/codes
+E   - alert
+=========================== short test summary info ===========================
+FAILED test_j1_create_code.py::test_ac1_create_percent_code[chromium] - Asser...
+FAILED test_j1_create_code.py::test_ac2_duplicate_code_keeps_form[chromium]
+FAILED test_j1_create_code.py::test_ac3_empty_code_sends_nothing[chromium] - ...
+FAILED test_j1_create_code.py::test_ac4_percent_above_100_sends_nothing[chromium]
+FAILED test_j1_create_code.py::test_ac5_end_before_start_sends_nothing[chromium]
+FAILED test_j1_create_code.py::test_ac6_free_shipping_hides_discount[chromium]
+FAILED test_j1_create_code.py::test_ac7_loading_while_creating[chromium] - As...
+FAILED test_j2_find_deactivate.py::test_ac8_empty_list[chromium] - AssertionE...
+FAILED test_j2_find_deactivate.py::test_ac9_loading_list[chromium] - Assertio...
+FAILED test_j2_find_deactivate.py::test_ac11_deactivate[chromium] - Assertion...
+FAILED test_j2_find_deactivate.py::test_ac13_service_down[chromium-error_500]
+FAILED test_j2_find_deactivate.py::test_ac13_service_down[chromium-no_answer]
+FAILED test_j2_find_deactivate.py::test_ac14_viewer_has_no_permission[chromium]
+FAILED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-confirmed]
+FAILED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-unsubscribed]
+FAILED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-invalid]
+FAILED test_j3_newsletter.py::test_ac18_used_link_does_not_work[chromium] - A...
+FAILED test_keyboard.py::test_ac20_keyboard_only[chromium] - AssertionError: ...
+18 failed, 5 passed in 193.85s (0:03:13)

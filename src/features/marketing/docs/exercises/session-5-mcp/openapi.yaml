@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: Marketing module API (session 5 MCP exercise)
+  version: 1.1.0
+  description: |
+    Discount codes of the Marketing module. Subset of contracts/marketing.yaml.
+    Responses wrap the payload in `data`. Errors use {"error": {"code", "message"}}.
+    Money is a decimal with 2 places plus a currency, e.g. 59.90 EUR.
+    IDs: discount codes "DC-" + number (e.g. DC-1001), orders "O-" (Storefront),
+    customers: opaque ID from Admin & Identity, e.g. c-42 (confirmed with CRM).
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /discounts/codes:
+    get:
+      operationId: listDiscountCodes
+      summary: List discount codes
+      description: All discount codes, newest first. Filter with active=true or active=false.
+      parameters:
+        - name: active
+          in: query
+          required: false
+          schema: { type: string, enum: ["true", "false"] }
+      responses:
+        "200":
+          description: List of codes
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/DiscountCode" },
+                    }
+        "422": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: createDiscountCode
+      summary: Create a discount code
+      description: |
+        The code is trimmed and uppercased (welcome10 -> WELCOME10). percent needs a value between
+        1 and 100; fixed needs a value > 0; free_shipping ignores value. 409 if the code exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DiscountCodeCreate" }
+            example:
+              {
+                code: SPRING10,
+                type: percent,
+                value: 10,
+                validTo: "2026-12-31",
+              }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  { data: { $ref: "#/components/schemas/DiscountCode" } }
+        "409": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /discounts/codes/{codeId}:
+    get:
+      operationId: getDiscountCode
+      summary: Get one discount code
+      description: One discount code by its ID (DC-...). 404 if unknown.
+      parameters:
+        - name: codeId
+          in: path
+          required: true
+          schema: { type: string, pattern: "^DC-[0-9]+$", example: DC-1001 }
+      responses:
+        "200":
+          description: The code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  { data: { $ref: "#/components/schemas/DiscountCode" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /discounts/validate:
+    post:
+      operationId: validateDiscountCode
+      summary: Check a discount code against a cart
+      description: |
+        Called by Storefront at checkout. Does not count a usage. Rules in order, first failure sets
+        reasonCode: code_not_found, code_inactive, code_not_started, code_expired, currency_mismatch,
+        min_order_not_reached. An invalid code is still 200 with valid=false.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ValidateRequest" }
+            example:
+              code: WELCOME10
+              customerId: c-42
+              currency: EUR
+              items: [{ productId: p-1, unitPrice: 29.95, quantity: 2 }]
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  { data: { $ref: "#/components/schemas/ValidateResult" } }
+        "422": { $ref: "#/components/responses/Error" }
+
+  /orders/{orderId}/discounts:
+    get:
+      operationId: getOrderDiscounts
+      summary: Discount per item of a placed order
+      description: For Accounting and Marketplace. 404 if Marketing has no discount for this order.
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, example: O-5001 }
+      responses:
+        "200":
+          description: Discounts of the order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  { data: { $ref: "#/components/schemas/OrderDiscounts" } }
+        "404": { $ref: "#/components/responses/Error" }
+
+components:
+  schemas:
+    DiscountType:
+      type: string
+      enum: [percent, fixed, free_shipping]
+    ReasonCode:
+      type: string
+      enum:
+        [
+          code_not_found,
+          code_inactive,
+          code_not_started,
+          code_expired,
+          currency_mismatch,
+          min_order_not_reached,
+        ]
+    DiscountCode:
+      type: object
+      required: [id, code, type, value, currency, validFrom, active]
+      properties:
+        id: { type: string, example: DC-1001 }
+        code: { type: string, example: WELCOME10 }
+        type: { $ref: "#/components/schemas/DiscountType" }
+        value: { type: number, example: 10 }
+        currency: { type: string, example: EUR }
+        validFrom: { type: string, format: date }
+        validTo: { type: [string, "null"], format: date }
+        minOrderTotal: { type: [number, "null"], example: 20.0 }
+        maxUses: { type: [integer, "null"] }
+        active: { type: boolean }
+    DiscountCodeCreate:
+      type: object
+      required: [code, type]
+      properties:
+        code: { type: string, minLength: 3, maxLength: 32 }
+        type: { $ref: "#/components/schemas/DiscountType" }
+        value: { type: number, default: 0 }
+        currency: { type: string, default: EUR }
+        validFrom: { type: string, format: date, description: "Default today" }
+        validTo: { type: [string, "null"], format: date }
+        minOrderTotal: { type: [number, "null"] }
+        maxUses: { type: [integer, "null"] }
+    CartItem:
+      type: object
+      required: [productId, unitPrice, quantity]
+      properties:
+        productId: { type: string, example: p-1 }
+        unitPrice: { type: number, example: 29.95 }
+        quantity: { type: integer, minimum: 1 }
+    ValidateRequest:
+      type: object
+      required: [currency, items]
+      properties:
+        code: { type: [string, "null"] }
+        customerId: { type: [string, "null"] }
+        currency: { type: string, example: EUR }
+        items:
+          {
+            type: array,
+            minItems: 1,
+            items: { $ref: "#/components/schemas/CartItem" },
+          }
+    ValidateResult:
+      type: object
+      properties:
+        valid: { type: boolean }
+        reasonCode:
+          {
+            oneOf:
+              [{ $ref: "#/components/schemas/ReasonCode" }, { type: "null" }],
+          }
+        discountTotal: { type: number }
+        currency: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              { productId: { type: string }, discount: { type: number } }
+    OrderDiscounts:
+      type: object
+      properties:
+        orderId: { type: string }
+        currency: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId: { type: string }
+              discount: { type: number }
+              fundedBy: { type: string, enum: [platform] }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fieldErrors:
+              type: object
+              description: Optional, per field messages (aligned with CRM)
+              additionalProperties: { type: array, items: { type: string } }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

@@ -1,0 +1,14 @@
+Tools: list_discount_codes, get_discount_code, create_discount_code, validate_discount_code, get_order_discounts
+[1] create_discount_code({"code": "SPRING10", "type": "percent", "value": 10, "valid_to": "2026-12-31"})
+    -> {"data": {"id": "DC-1005", "code": "SPRING10", "type": "percent", "value": 10.0, "currency": "EUR", "validFrom": "2026-11-09", "validTo": "2026-12-31", "minOrderTotal": null, "maxUses": null, "active": true}}
+
+Answer:
+The 10% discount code `SPRING10` has been successfully created. Here are the details:
+
+- **Code**: SPRING10  
+- **Type**: 10% discount  
+- **Valid From**: 2026-11-09  
+- **Valid To**: 2026-12-31  
+- **Active**: Yes  
+
+The code is now ready to be used by customers.

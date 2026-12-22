@@ -1,0 +1,92 @@
+..........FF...........                                                  [100%]
+================================== FAILURES ===================================
+E   playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_role("dialog").or_(get_by_role("alertdialog")).get_by_role("button", name="Deactivate")
+        - locator resolved to <button type="button">Deactivate</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div aria-hidden="true" role="presentation" data-base-ui-inert=""></div> intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div aria-hidden="true" role="presentation" data-base-ui-inert=""></div> intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        57 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div aria-hidden="true" role="presentation" data-base-ui-inert=""></div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+e2e\.venv\Lib\site-packages\playwright\_impl\utils\zones.py:58: playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+E   playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for get_by_role("dialog").or_(get_by_role("alertdialog")).get_by_role("button", name="Cancel")
+        - locator resolved to <button type="button">Cancel</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div aria-hidden="true" role="presentation" data-base-ui-inert=""></div> intercepts pointer events
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <div aria-hidden="true" role="presentation" data-base-ui-inert=""></div> intercepts pointer events
+        - retrying click action
+          - waiting 100ms
+        57 × waiting for element to be visible, enabled and stable
+           - element is visible, enabled and stable
+           - scrolling into view if needed
+           - done scrolling
+           - <div aria-hidden="true" role="presentation" data-base-ui-inert=""></div> intercepts pointer events
+         - retrying click action
+           - waiting 500ms
+e2e\.venv\Lib\site-packages\playwright\_impl\utils\zones.py:58: playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+============================== warnings summary ===============================
+test_j1_create_code.py::test_ac1_create_percent_code[chromium]
+  e2e\.venv\Lib\site-packages\_pytest\fixtures.py:1392: PytestRemovedIn10Warning: Session-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'base_url' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED test_j1_create_code.py::test_ac1_create_percent_code[chromium]
+PASSED test_j1_create_code.py::test_ac2_duplicate_code_keeps_form[chromium]
+PASSED test_j1_create_code.py::test_ac3_empty_code_sends_nothing[chromium]
+PASSED test_j1_create_code.py::test_ac4_percent_above_100_sends_nothing[chromium]
+PASSED test_j1_create_code.py::test_ac5_end_before_start_sends_nothing[chromium]
+PASSED test_j1_create_code.py::test_ac6_free_shipping_hides_discount[chromium]
+PASSED test_j1_create_code.py::test_ac7_loading_while_creating[chromium]
+PASSED test_j2_find_deactivate.py::test_ac8_empty_list[chromium]
+PASSED test_j2_find_deactivate.py::test_ac9_loading_list[chromium]
+PASSED test_j2_find_deactivate.py::test_ac10_filter_inactive[chromium]
+PASSED test_j2_find_deactivate.py::test_ac13_service_down[chromium-error_500]
+PASSED test_j2_find_deactivate.py::test_ac13_service_down[chromium-no_answer]
+PASSED test_j2_find_deactivate.py::test_ac14_viewer_has_no_permission[chromium]
+PASSED test_j2_find_deactivate.py::test_ac15_not_logged_in_goes_to_login[chromium]
+PASSED test_j3_newsletter.py::test_ac16_confirm[chromium]
+PASSED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-confirmed]
+PASSED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-unsubscribed]
+PASSED test_j3_newsletter.py::test_ac17_continue_shopping_leads_to_storefront[chromium-invalid]
+PASSED test_j3_newsletter.py::test_ac18_used_link_does_not_work[chromium]
+PASSED test_j3_newsletter.py::test_ac19_link_without_token[chromium]
+PASSED test_keyboard.py::test_ac20_keyboard_only[chromium]
+FAILED test_j2_find_deactivate.py::test_ac11_deactivate[chromium] - playwrigh...
+FAILED test_j2_find_deactivate.py::test_ac12_cancel_deactivate[chromium] - pl...
+2 failed, 21 passed, 1 warning in 83.48s (0:01:23)

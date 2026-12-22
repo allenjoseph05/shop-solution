@@ -1,0 +1,6 @@
+Tools: list_discount_codes, get_discount_code, create_discount_code, validate_discount_code, get_order_discounts
+[1] get_discount_code({"code_id": "DC-2000"})
+    -> ERROR 404: {"error": {"code": "code_not_found", "message": "No discount code with ID DC-2000. IDs look like DC-1001."}}
+
+Answer:
+The discount code with ID "DC-2000" does not exist. Please check the ID and try again.

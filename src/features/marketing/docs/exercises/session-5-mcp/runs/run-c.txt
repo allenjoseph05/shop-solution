@@ -1,0 +1,32 @@
+Tools: list_discount_codes, get_discount_code, create_discount_code, validate_discount_code, get_order_discounts
+[1] list_discount_codes({"active": "true"})
+    -> {"data": [{"id": "DC-1005", "code": "SPRING10", "type": "percent", "value": 10.0, "currency": "EUR", "validFrom": "2026-11-09", "validTo": "2026-12-31", "minOrderTotal": null, "maxUses": null, "active": true}, {"id": "DC-1003", "code": "SUMMER25", "type": "percent", "value": 25.0, "currency": "EUR",
+[2] validate_discount_code({"code": "SPRING10", "items": [{"productId": "cart", "unitPrice": 15.0, "quantity": 1}]})
+    -> {"data": {"valid": true, "reasonCode": null, "currency": "EUR", "discountTotal": 1.5, "items": [{"productId": "cart", "discount": 1.5}]}}
+[3] validate_discount_code({"code": "SUMMER25", "items": [{"productId": "cart", "unitPrice": 15.0, "quantity": 1}]})
+    -> {"data": {"valid": false, "reasonCode": "code_expired", "currency": "EUR", "discountTotal": 0.0, "items": [{"productId": "cart", "discount": 0.0}]}}
+[4] validate_discount_code({"code": "FIVEOFF", "items": [{"productId": "cart", "unitPrice": 15.0, "quantity": 1}]})
+    -> {"data": {"valid": true, "reasonCode": null, "currency": "EUR", "discountTotal": 5.0, "items": [{"productId": "cart", "discount": 5.0}]}}
+[5] validate_discount_code({"code": "WELCOME10", "items": [{"productId": "cart", "unitPrice": 15.0, "quantity": 1}]})
+    -> {"data": {"valid": false, "reasonCode": "min_order_not_reached", "currency": "EUR", "discountTotal": 0.0, "items": [{"productId": "cart", "discount": 0.0}]}}
+
+Answer:
+Here are the results for the active discount codes and their validity for a 15 EUR cart:
+
+1. **SPRING10** (10% off):
+   - Valid: Yes
+   - Discount on a 15 EUR cart: 1.50 EUR
+
+2. **SUMMER25** (25% off):
+   - Valid: No
+   - Reason: Code expired
+
+3. **FIVEOFF** (5 EUR off):
+   - Valid: Yes
+   - Discount on a 15 EUR cart: 5.00 EUR
+
+4. **WELCOME10** (10% off):
+   - Valid: No
+   - Reason: Minimum order total not reached (requires at least 20 EUR)
+
+Summary: Only **SPRING10** and **FIVEOFF** are valid for a 15 EUR cart.

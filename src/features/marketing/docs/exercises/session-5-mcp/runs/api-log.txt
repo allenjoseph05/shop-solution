@@ -1,0 +1,7 @@
+API POST /discounts/codes -> 201
+API GET /discounts/codes/DC-2000 -> 404
+API GET /discounts/codes?active=true -> 200
+API POST /discounts/validate -> 200
+API POST /discounts/validate -> 200
+API POST /discounts/validate -> 200
+API POST /discounts/validate -> 200
