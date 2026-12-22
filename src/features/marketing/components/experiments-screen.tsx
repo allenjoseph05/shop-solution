@@ -2,6 +2,7 @@ import "server-only";
 
 import Link from "next/link";
 import { headers } from "next/headers";
+import { z } from "zod";
 import {
   Card,
   CardContent,
@@ -10,6 +11,7 @@ import {
 } from "@/shared/components/ui/card";
 import { listExperiments } from "../server/actions/list-experiments";
 import { checkMarketingManager } from "../server/session";
+import { CreativeAssistant } from "./creative-assistant";
 import { ExperimentForm } from "./experiment-form";
 
 const ACCESS_MESSAGES = {
@@ -51,6 +53,14 @@ async function Experiments() {
     <>
       <Card>
         <CardHeader>
+          <CardTitle>Draft with AI for a product</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CreativeAssistant />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
           <CardTitle>New experiment</CardTitle>
         </CardHeader>
         <CardContent>
@@ -72,6 +82,13 @@ async function Experiments() {
             >
               Open the demo product page
             </Link>
+            {experiment.hypothesis && (
+              <p>
+                <span className="font-medium">Hypothesis:</span>{" "}
+                {experiment.hypothesis}
+              </p>
+            )}
+            <Provenance creative={experiment.creative} />
             <table className="w-full text-left">
               <thead className="border-b text-muted-foreground">
                 <tr>
@@ -99,5 +116,39 @@ async function Experiments() {
         </Card>
       ))}
     </>
+  );
+}
+
+const provenanceSchema = z.object({
+  promptVersion: z.string(),
+  model: z.string().nullable(),
+  objective: z.string(),
+  tone: z.string(),
+  facts: z.array(z.object({ id: z.string(), text: z.string() })),
+  evidenceA: z.array(z.string()),
+  evidenceB: z.array(z.string()),
+});
+
+/** Where AI-assisted texts came from. Nothing for experiments written by hand. */
+function Provenance({ creative }: { creative: unknown }) {
+  const source = provenanceSchema.safeParse(creative);
+  if (!source.success) return null;
+  const { facts, evidenceA, evidenceB, ...data } = source.data;
+  return (
+    <details>
+      <summary className="cursor-pointer">Sources of the AI draft</summary>
+      <p className="mt-2 text-muted-foreground">
+        Objective: {data.objective}. Tone: {data.tone}. Model:{" "}
+        {data.model ?? "not recorded"}. Prompt: {data.promptVersion}. Message A
+        uses {evidenceA.join(", ")}; message B uses {evidenceB.join(", ")}.
+      </p>
+      <ul className="mt-2 grid gap-1">
+        {facts.map((fact) => (
+          <li key={fact.id} className="break-words">
+            {fact.id}: {fact.text}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

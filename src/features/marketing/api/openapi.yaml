@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Marketing module API (shop-solution)
-  version: 0.14.0
+  version: 0.15.0
   description: |
     What Marketing provides to other modules in shop-solution. Source of truth: change this file
     first, then the Zod schemas in src/features/marketing/schemas and the handlers.
@@ -501,6 +501,16 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "404": { description: "With creative: offer_not_found" }
+        "409":
+          {
+            description: "With creative: promotion_not_eligible or facts_changed",
+          }
+        "422":
+          {
+            description: "With creative: creative_rejected, with fieldErrors for variantA and variantB",
+          }
+        "503": { description: "With creative: catalog_unavailable" }
     get:
       operationId: listExperiments
       summary: List experiments with visitors and conversions per variant (back office)
@@ -509,6 +519,74 @@ paths:
         "200": { description: Experiments, newest first }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+
+  /experiments/offers:
+    get:
+      operationId: listExperimentOffers
+      summary: Find a public product offer for an AI-assisted experiment (back office)
+      security: [{ ShopSession: [] }, { LocalSession: [] }]
+      parameters:
+        - {
+            name: q,
+            in: query,
+            description: Part of the product name or the start of a product or offer ID,
+            schema: { type: string, maxLength: 100 },
+          }
+      responses:
+        "200":
+          description: At most 20 offers by name
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: "#/components/schemas/ExperimentProduct"
+                        - type: object
+                          properties:
+                            promotions:
+                              type: array
+                              items:
+                                {
+                                  $ref: "#/components/schemas/ExperimentPromotion",
+                                }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
+
+  /experiments/ai-draft:
+    post:
+      operationId: draftExperimentCreative
+      summary: Suggest two messages and a hypothesis from product facts (back office)
+      description: |
+        A suggestion only; nothing is saved. The product facts, promotion name, objective and tone go to the
+        configured AI provider. Prices and customer data do not. `issues` lists what a manager must correct.
+        Errors: offer_not_found (404), promotion_not_eligible (409), ai_unavailable or catalog_unavailable (503).
+      security: [{ ShopSession: [] }, { LocalSession: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ExperimentDraftRequest" }
+      responses:
+        "200":
+          description: Draft with its source facts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: "#/components/schemas/ExperimentDraft" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
 
   /experiments/{id}/assignment:
     parameters:
@@ -529,9 +607,16 @@ paths:
             schema: { type: string, pattern: "^[A-Za-z0-9-]{8,64}$" },
           }
       responses:
-        "200": { description: "experimentId, variant (A or B) and its text" }
+        "200":
+          description: >-
+            experimentId, variant (A or B) and its text. An experiment made for a product also returns the
+            live `product` (ExperimentProduct) and `promotion` (ExperimentPromotion or null).
         "400": { $ref: "#/components/responses/Error" }
         "404": { $ref: "#/components/responses/Error" }
+        "409":
+          {
+            description: "experiment_unavailable: its product or promotion is gone; show no variant",
+          }
         "429": { $ref: "#/components/responses/RateLimited" }
         "503": { $ref: "#/components/responses/Error" }
 
@@ -1499,6 +1584,96 @@ components:
         variantA: { type: string, maxLength: 300 }
         variantB: { type: string, maxLength: 300 }
         percentA: { type: integer, minimum: 1, maximum: 99, default: 50 }
+        creative:
+          description: The approved AI draft. Both texts are checked again. Omit it for texts written by hand.
+          allOf:
+            - $ref: "#/components/schemas/ExperimentDraftRequest"
+            - type: object
+              required: [hypothesis, factsVersion, evidenceA, evidenceB]
+              properties:
+                hypothesis: { type: string, maxLength: 400 }
+                factsVersion: { type: string }
+                evidenceA: { type: array, items: { type: string } }
+                evidenceB: { type: array, items: { type: string } }
+    ExperimentDraftRequest:
+      type: object
+      required: [offerId, objective, tone]
+      properties:
+        offerId: { type: string }
+        promotionId: { type: string }
+        objective:
+          {
+            type: string,
+            maxLength: 200,
+            description: No email addresses or phone numbers,
+          }
+        tone: { type: string, enum: [friendly, premium, playful, factual] }
+    ExperimentProduct:
+      type: object
+      properties:
+        offerId: { type: string }
+        productId: { type: string }
+        name: { type: string }
+        price: { type: number, description: Lowest current price }
+        priceVaries: { type: boolean }
+        currency: { type: string }
+        availability: { type: string, enum: [in_stock, out_of_stock] }
+        imageUrl: { type: [string, "null"] }
+        productUrl: { type: string }
+    ExperimentPromotion:
+      type: object
+      properties:
+        promotionId: { type: string }
+        name: { type: string }
+        label: { type: string, example: 10 % off }
+        validTo: { type: [string, "null"], format: date-time }
+    ExperimentDraftVariant:
+      type: object
+      properties:
+        text: { type: string, maxLength: 300 }
+        angle: { type: string }
+        evidence:
+          { type: array, items: { type: string }, description: Fact IDs }
+    ExperimentDraft:
+      type: object
+      properties:
+        offer: { $ref: "#/components/schemas/ExperimentProduct" }
+        promotion:
+          oneOf:
+            - $ref: "#/components/schemas/ExperimentPromotion"
+            - type: "null"
+        facts:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, example: F1 }
+              kind:
+                {
+                  type: string,
+                  enum:
+                    [
+                      name,
+                      description,
+                      category,
+                      attribute,
+                      promotion,
+                      related,
+                    ],
+                }
+              text: { type: string }
+        factsVersion: { type: string }
+        promptVersion: { type: string }
+        variantA: { $ref: "#/components/schemas/ExperimentDraftVariant" }
+        variantB: { $ref: "#/components/schemas/ExperimentDraftVariant" }
+        hypothesis: { type: string }
+        issues:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string, enum: [variantA, variantB] }
+              message: { type: string }
     NewsletterSubscribeRequest:
       type: object
       additionalProperties: false

@@ -1,7 +1,7 @@
 // Stand-in for the catalog, which is not in shop-solution yet, written straight into the shared shop tables
 // of a DISPOSABLE local database (prisma/schema.prisma). Used only by the Marketing system test.
 //
-//   catalog()  products M1 (EUR 59.90) and M2 (EUR 20.00), each with a default variant and one seller offer.
+//   catalog()  products M1 (EUR 59.90), M2 (EUR 20.00) and M3 (EUR 12.00), each with a default variant and one seller offer.
 //              Idempotent.
 //
 // Never point DATABASE_URL at a shared environment.
@@ -10,6 +10,8 @@ import pg from "pg";
 const PRODUCTS = {
   M1: { name: "M1", priceMinor: 5990 },
   M2: { name: "M2", priceMinor: 2000 },
+  // Only for the AI creative journey, so its promotion never changes the carts of other tests.
+  M3: { name: "Story notebook", priceMinor: 1200, stock: 5 },
 };
 
 export async function createFixtures(databaseUrl) {
@@ -49,6 +51,12 @@ export async function createFixtures(databaseUrl) {
            VALUES ($1, $2, $3, $4, $5, 'EUR') ON CONFLICT (id) DO NOTHING`,
           [`oi-${id}`, `offer-${id}`, id, `${id}-default`, product.priceMinor],
         );
+        if (product.stock)
+          await client.query(
+            `INSERT INTO inventory_balance ("offerItemId", "onHand", "updatedAt") VALUES ($1, $2, now())
+             ON CONFLICT ("offerItemId") DO NOTHING`,
+            [`oi-${id}`, product.stock],
+          );
       }
       await client.query("COMMIT");
     } catch (error) {

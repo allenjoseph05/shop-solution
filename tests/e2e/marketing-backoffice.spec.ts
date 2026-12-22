@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
@@ -784,5 +785,169 @@ test.describe("Marketing back office", () => {
     await expect(table.getByRole("row").nth(2)).toHaveText(
       /B\s*1\s*1\s*100\.0/,
     );
+  });
+
+  test("MAR-71: drafts from product facts, rejects a fabricated offer, and measures the approved messages", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const databaseUrl = process.env.MARKETING_TEST_DATABASE_URL;
+    const llmPort = Number(process.env.MARKETING_TEST_LLM_PORT);
+    test.skip(
+      !databaseUrl || !llmPort,
+      "Set MARKETING_TEST_DATABASE_URL and MARKETING_TEST_LLM_PORT (see the Marketing README).",
+    );
+    const variantA = "A story notebook for your best ideas.";
+    const variantB = "Start your next chapter today.";
+    const requests: string[] = [];
+    const provider = createServer((request, response) => {
+      let body = "";
+      request.on("data", (chunk) => (body += chunk));
+      request.on("end", () => {
+        requests.push(body);
+        const content = JSON.stringify({
+          variantA: { text: variantA, angle: "Benefit", factIds: ["F1"] },
+          variantB: { text: variantB, angle: "Occasion", factIds: ["F1"] },
+          hypothesis: "The benefit leads to more carts.",
+        });
+        response.setHeader("content-type", "application/json");
+        response.end(JSON.stringify({ choices: [{ message: { content } }] }));
+      });
+    });
+    await new Promise<void>((resolve) =>
+      provider.listen(llmPort, "127.0.0.1", resolve),
+    );
+    const fixtures = await createFixtures(databaseUrl!);
+    const promotionName = "Notebook weeks " + unique();
+    let promotionId = "";
+    try {
+      await fixtures.catalog();
+      const promotion = await page.request.post(api + "/promotions", {
+        data: {
+          name: promotionName,
+          description: "For the creative journey",
+          type: "percent",
+          value: 10,
+          productIds: ["M3"],
+        },
+      });
+      expect(promotion.status()).toBe(201);
+      promotionId = (await promotion.json()).data.promotionId;
+
+      await page.goto("/marketing/experiments");
+      const product = page.getByRole("combobox", { name: "Product" });
+      const suggestion = page.getByRole("option", { name: /Story notebook/ });
+      // By name with a click, then by product ID with the keyboard.
+      await product.fill("story note");
+      await expect(suggestion).toContainText("Product ID: M3");
+      await suggestion.click();
+      await expect(product).toHaveValue("Story notebook");
+      await product.fill("m3");
+      await expect(page.getByLabel("Objective")).toHaveCount(0);
+      await expect(suggestion).toBeVisible();
+      await product.press("ArrowDown");
+      await product.press("Enter");
+      await expect(product).toHaveValue("Story notebook");
+      await page
+        .getByLabel("Promotion (optional)")
+        .selectOption({ label: promotionName + " (10 % off)" });
+      await page.getByLabel("Objective").fill("More carts");
+      await page.getByRole("button", { name: "Generate two messages" }).click();
+
+      const messageA = page.getByRole("textbox", { name: "Message A" });
+      await expect(messageA).toHaveValue(variantA);
+      await expect(
+        page.getByRole("textbox", { name: "Message B" }),
+      ).toHaveValue(variantB);
+      expect(requests).toHaveLength(1);
+      expect(requests[0]).not.toContain(manager);
+
+      const approve = page.getByRole("button", {
+        name: "Approve and start experiment",
+      });
+      await messageA.fill("Now 50% off with code SAVE50!");
+      await approve.click();
+      await expect(page.getByText("Remove the discount code.")).toBeVisible();
+
+      const edited = "A story notebook for lectures and ideas.";
+      const name = "Creative " + unique();
+      await messageA.fill(edited);
+      await page.getByLabel("Experiment name").fill(name);
+      const [created] = await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            response.url().endsWith("/api/v1/marketing/experiments") &&
+            response.request().method() === "POST",
+        ),
+        approve.click(),
+      ]);
+      expect(created.status()).toBe(201);
+      const { id } = (await created.json()).data;
+      await expect(
+        page.getByText("Sources of the AI draft").first(),
+      ).toBeVisible();
+
+      const demoPath = "/marketing/experiments/demo/" + id;
+      for (const variant of ["A", "B"] as const) {
+        const visitorId = Array.from(
+          { length: 1000 },
+          (_, n) => "creative-e2e-" + n,
+        ).find((candidate) => assignVariant(id, candidate, 50) === variant)!;
+        const context = await browser.newContext({ baseURL });
+        try {
+          await context.addInitScript((value) => {
+            localStorage.setItem("marketing-visitor-id", value);
+          }, visitorId);
+          const visitor = await context.newPage();
+          await visitor.goto(demoPath);
+          const shown = visitor.locator("[data-variant]");
+          await expect(shown).toHaveText(variant === "A" ? edited : variantB);
+          await expect(
+            visitor.getByText("Story notebook", { exact: true }),
+          ).toBeVisible();
+          await expect(visitor.getByText("12.00 EUR")).toBeVisible();
+          await expect(
+            visitor.getByText(promotionName + ": 10 % off"),
+          ).toBeVisible();
+          await visitor.reload();
+          await expect(shown).toHaveAttribute("data-variant", variant);
+          for (let times = 0; times < 2; times++) {
+            const [conversion] = await Promise.all([
+              visitor.waitForResponse((response) =>
+                response.url().endsWith(`/experiments/${id}/conversions`),
+              ),
+              visitor.getByRole("button", { name: "Add to cart" }).click(),
+            ]);
+            expect(conversion.status()).toBe(200);
+          }
+        } finally {
+          await context.close();
+        }
+      }
+      const listing = await page.request.get(api + "/experiments");
+      expect(
+        (await listing.json()).data.find(
+          (item: { id: string }) => item.id === id,
+        ).results,
+      ).toEqual([
+        { variant: "A", visitors: 1, conversions: 1, conversionRate: 1 },
+        { variant: "B", visitors: 1, conversions: 1, conversionRate: 1 },
+      ]);
+
+      // An ended promotion stops the experiment instead of showing an old offer.
+      await page.request.post(`${api}/promotions/${promotionId}/deactivate`);
+      promotionId = "";
+      await page.goto(demoPath);
+      await expect(page.getByRole("status")).toHaveText(
+        "This product or promotion is not available any more.",
+      );
+      await expect(page.locator("[data-variant]")).toHaveCount(0);
+    } finally {
+      if (promotionId)
+        await page.request.post(`${api}/promotions/${promotionId}/deactivate`);
+      await fixtures.close();
+      await new Promise((resolve) => provider.close(resolve));
+    }
   });
 });

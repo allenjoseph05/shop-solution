@@ -2,6 +2,15 @@
 
 Contract: [openapi.yaml](openapi.yaml) (OpenAPI 3.1), served under `/api/v1/marketing`.
 
+## 0.15.0 (22 Dec 2026): AI creative assistant for experiments (MAR-71)
+
+- New for managers: `GET /experiments/offers` finds a public product, `POST /experiments/ai-draft` suggests two messages
+  and a hypothesis from its facts (needs `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`).
+- `POST /experiments` accepts an optional `creative`. Requests without it work as before.
+- `GET /experiments/{id}/assignment` adds `product` and `promotion` for experiments made for a product, and answers 409
+  `experiment_unavailable` when either is gone. Other experiments answer as before.
+- Migration: four optional columns on `marketing_experiment`.
+
 ## 0.14.0 (20 Dec 2026): remaining migration and review
 
 - PATCH /discounts/codes/{id} and the code edit screen validate changes against the existing code; optional limits, end date, campaign and scope can be cleared.

@@ -704,6 +704,14 @@ model MarketingExperiment {
   createdAt DateTime                     @default(now())
   visitors  MarketingExperimentVisitor[]
 
+  // Set only when the AI creative assistant made the texts (MAR-71). Plain IDs, no relations: the
+  // offer belongs to Marketplace and is always read through its public interface.
+  offerId     String?
+  promotionId String?
+  hypothesis  String?
+  // Provenance for review: prompt version, model, brief, source facts and evidence per variant.
+  creative    Json?
+
   @@map("marketing_experiment")
 }
 

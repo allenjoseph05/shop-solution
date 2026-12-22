@@ -421,8 +421,18 @@ const result = await validateDiscount(${JSON.stringify(validateRequest)});`,
               ["GET", `${api}/experiments`, "List with results (manager)."],
               [
                 "GET",
+                `${api}/experiments/offers?q=`,
+                "Find a public product for an AI draft (manager).",
+              ],
+              [
+                "POST",
+                `${api}/experiments/ai-draft`,
+                "Suggest two messages and a hypothesis from product facts; saves nothing (manager).",
+              ],
+              [
+                "GET",
                 `${api}/experiments/{id}/assignment?visitorId=`,
-                "The visitor's variant and text (public).",
+                "The visitor's variant and text, plus the live product if there is one. 409 when the product or promotion is gone (public).",
               ],
               [
                 "POST",

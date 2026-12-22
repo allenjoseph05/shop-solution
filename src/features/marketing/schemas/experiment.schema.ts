@@ -9,6 +9,51 @@ const text = (max: number) =>
     .min(1, "Enter a text.")
     .max(max, `Use at most ${max} characters.`);
 
+export const CREATIVE_TONES = [
+  "friendly",
+  "premium",
+  "playful",
+  "factual",
+] as const;
+
+const offerId = z
+  .string({ error: "Choose a product." })
+  .trim()
+  .min(1, "Choose a product.")
+  .max(128, "Choose a product.");
+const promotionId = z.string().trim().min(1).max(128).optional();
+// The objective goes to the AI provider, so contact details are refused.
+const objective = text(200).refine(
+  (value) => !/\S@\S|\+?\d[\d\s()/-]{7,}\d/.test(value),
+  "Remove email addresses and phone numbers.",
+);
+const tone = z.enum(CREATIVE_TONES, { error: "Choose a tone." });
+const evidence = z.array(z.string().min(1).max(10)).min(1).max(30);
+
+/** POST /experiments/ai-draft */
+export const experimentDraftSchema = z
+  .object({ offerId, promotionId, objective, tone })
+  .strict();
+
+/** GET /experiments/offers */
+export const experimentOfferQuerySchema = z
+  .object({ q: z.string().trim().max(100).default("") })
+  .strict();
+
+/** The approved AI draft behind the two texts. Omitted for texts written by hand. */
+const creativeSchema = z
+  .object({
+    offerId,
+    promotionId,
+    objective,
+    tone,
+    hypothesis: text(400),
+    factsVersion: z.string().min(1).max(64),
+    evidenceA: evidence,
+    evidenceB: evidence,
+  })
+  .strict();
+
 export const experimentCreateSchema = z
   .object({
     name: text(100),
@@ -20,6 +65,7 @@ export const experimentCreateSchema = z
       .min(1, "Enter 1 to 99.")
       .max(99, "Enter 1 to 99.")
       .default(50),
+    creative: creativeSchema.optional(),
   })
   .strict();
 
@@ -35,3 +81,4 @@ export const visitorSchema = z
   .strict();
 
 export type CreateExperimentInput = z.output<typeof experimentCreateSchema>;
+export type ExperimentDraftInput = z.output<typeof experimentDraftSchema>;

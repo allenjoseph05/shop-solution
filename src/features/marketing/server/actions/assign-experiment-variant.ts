@@ -9,8 +9,12 @@ import {
 } from "../../schemas/experiment.schema";
 import { assignVariant } from "../../utils/assign-variant";
 import { fail, invalidInput, ok } from "../../utils/http";
+import { loadExperimentOffer, toOfferDto } from "../experiment-offers";
 
-/** The visitor's variant. The first call records that they saw it. */
+/**
+ * The visitor's variant. The first call records that they saw it. With a linked product it also returns
+ * the live product and promotion, and "unavailable" once either is gone, so no old offer is shown.
+ */
 export async function assignExperimentVariant(
   experimentId: string,
   visitorId: string,
@@ -19,6 +23,10 @@ export async function assignExperimentVariant(
     where: { id: experimentId },
   });
   if (!experiment) return null;
+  const linked = experiment.offerId
+    ? await loadExperimentOffer(experiment.offerId, experiment.promotionId)
+    : null;
+  if (linked && !linked.ok) return "unavailable";
   const { variant } = await db.marketingExperimentVisitor.upsert({
     where: { experimentId_visitorId: { experimentId, visitorId } },
     create: {
@@ -32,6 +40,10 @@ export async function assignExperimentVariant(
     experimentId,
     variant,
     text: variant === "A" ? experiment.variantA : experiment.variantB,
+    ...(linked && {
+      product: toOfferDto(linked.offer),
+      promotion: linked.promotion,
+    }),
   };
 }
 
@@ -47,9 +59,21 @@ export async function assignExperimentVariantHandler(
     Object.fromEntries(new URL(request.url).searchParams),
   );
   if (!input.success) return invalidInput(input.error);
-  const assignment =
-    id.success &&
-    (await assignExperimentVariant(id.data, input.data.visitorId));
+  let assignment;
+  try {
+    assignment =
+      id.success &&
+      (await assignExperimentVariant(id.data, input.data.visitorId));
+  } catch (error) {
+    console.error("[marketing] assignExperimentVariant failed", error);
+    return fail(503, "unavailable", "Try again in a moment.");
+  }
+  if (assignment === "unavailable")
+    return fail(
+      409,
+      "experiment_unavailable",
+      "This product or promotion is not available any more.",
+    );
   return assignment
     ? ok(assignment)
     : fail(404, "experiment_not_found", "Experiment not found.");

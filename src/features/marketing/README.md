@@ -49,6 +49,7 @@ Money is a decimal with 2 places plus `currency` (`59.90`, `"EUR"`) on the wire.
 | `POST /promotions`, `GET /promotions`, `GET/PATCH /promotions/{id}`, `POST /promotions/{id}/deactivate`                                                                         | Marketing back office | marketing manager                            | 400 `invalid_input` / `invalid_id`, 401, 403, 404 `promotion_not_found`, 503 `identity_unavailable` |
 | `POST /discounts/codes`, `GET /discounts/codes`, `GET/PATCH /discounts/codes/{id}`, `POST /discounts/codes/{id}/deactivate`                                                     | Marketing back office | marketing manager                            | 400, 401, 403, 404 `code_not_found`, 409 `code_already_exists`, 503                                 |
 | `POST /experiments`, `GET /experiments`                                                                                                                                         | Marketing back office | marketing manager                            | 400, 401, 403, 503                                                                                  |
+| `GET /experiments/offers`, `POST /experiments/ai-draft`                                                                                                                         | Marketing back office | marketing manager                            | 400, 401, 403, 404, 409, 503                                                                        |
 | `GET /experiments/{id}/assignment`, `POST /experiments/{id}/conversions`                                                                                                        | shop pages            | public                                       | 400, 404                                                                                            |
 | `GET /newsletter/subscribers`, `GET /newsletter/subscribers/export`                                                                                                             | Marketing back office | marketing manager                            | 401, 403, 503                                                                                       |
 | `POST/GET /campaigns`, `GET/PATCH /campaigns/{id}`, `POST /campaigns/{id}/send`, `POST/DELETE /campaigns/{id}/schedule`, `POST /campaigns/send-due`, `POST /campaigns/ai-draft` | Marketing back office | marketing manager                            | 400, 401, 403, 404, 409, 503                                                                        |
@@ -192,6 +193,38 @@ The full journey checks create/edit, subscription and confirmation, campaign sen
 outbox open and link tracking, a persisted test order with an allocated discount, idempotent event delivery,
 redemption limits, campaign report revenue, cancellation and limit release. The fixture supplies the Storefront-owned order
 in the disposable database. Browser tests requiring a database remain opt-in in the current repository CI.
+
+### AI creative assistant for experiments (MAR-71)
+
+On `/marketing/experiments` a manager finds a public product, optionally picks a promotion that applies to it, and gets
+two messages and a hypothesis. Nothing is saved until the manager approves the (edited) texts.
+
+- **Facts:** the offer comes from Marketplace's `getOffer` / `listDiscoveryOffers("public")`, product names bought
+  together from Search's also-bought (optional), and promotions from our own rules. The provider gets numbered facts, the
+  promotion name, the objective and the tone. It gets no price and no customer data.
+- **Checks:** `utils/experiment-creative.ts` flags prices, percentages, codes, links, deadlines, numbers and listed claims
+  that no fact supports, and near-duplicates. They run on the draft and again on the server at approval. The rules cannot
+  prove a sentence true (for example "crystal-clear sound"), so read both messages before approving.
+- **Live data:** price, promotion and image are read when the page is shown. When the product or promotion is gone, the
+  assignment answers 409 and the demo page shows no variant.
+- **Provenance:** `marketing_experiment.creative` stores prompt version, model, brief, facts and the facts behind each text.
+- **Setup:** set `LLM_API_KEY`, `LLM_BASE_URL` (HTTPS, or HTTP on localhost) and `LLM_MODEL` in `.env`. The evaluation used
+  `qwen3-30b-a3b-instruct-2507` on `https://chat-ai.academiccloud.de/v1`. Models that "think" first can use up the token
+  limit and return nothing. Without these settings the form for texts written by hand still works.
+
+Evaluation: `tests/evaluation/creative-cases.ts` holds synthetic products and good, bad and hostile answers. They run
+with the module tests. For the configured model, which calls the provider and rewrites the
+[report](docs/creative-evaluation.md), run
+
+```sh
+node --env-file=.env --conditions=react-server --import tsx src/features/marketing/tests/evaluation/run-creative-live.ts
+```
+
+Demo: find a product, choose a promotion, generate, change one message to "Now 50% off with code SAVE50" and approve to see
+it rejected, correct it, approve, open the demo product page in two browsers, add to cart, and reload the results.
+
+The browser journey needs the app started with `LLM_BASE_URL=http://127.0.0.1:<port>/v1` and any key and model. The test
+runs a fake provider on that port: set `MARKETING_TEST_LLM_PORT=<port>` together with the variables of the full journey.
 
 ### Migration coverage (Linear Marketing Module)
 
